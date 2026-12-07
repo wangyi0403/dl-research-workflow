@@ -40,6 +40,8 @@
 
 Nature Skills 的文献流水线、K-Dense 的文献综述工具和本模板可承担不同层次的工作。设计借鉴不表示本模板自动拥有它们的定时推送、所有数据库、专项医学流程或完整工具集合。
 
+[showyourwork](https://github.com/showyourwork/showyourwork) 将计算产物作为稿件依赖，[Quarto 稿件示例](https://github.com/Morrison-Lab/qmt/blob/main/index.qmd) 在正文引用具名分析结果。模板借鉴这两种做法实现 CSV 到 LaTeX 的数值绑定与过期检查。[CheckList](https://github.com/marcotcr/checklist) 的已知答案、不变性和方向性测试用于启发 05/08 的条件性评价设计。
+
 ## 来源与收录范围
 
 设计借鉴依据维护者的开发说明；上游功能依据链接中的项目文档，本模板的实现依据当前文件和工具。逐项代码或文字改编的声明仍须对应具体材料与许可，见 [NOTICE](../NOTICE.md)；实际随包范围见[来源与收录范围](ECOSYSTEM_CN.md)。

@@ -4,6 +4,7 @@ Long sentence analyzer (MVP) for LaTeX/Typst papers.
 """
 
 import argparse
+import json
 import re
 import sys
 from pathlib import Path
@@ -56,7 +57,10 @@ def analyze(file_path: Path, section: str | None, max_words: int, max_clauses: i
     if section:
         key = section.lower()
         if key not in sections:
-            return [f"% ERROR [Severity: Critical] [Priority: P0]: Section not found: {section}"]
+            return [json.dumps({
+                "status": "UNAVAILABLE", "fallback": True, "issues": [],
+                "message": f"Requested section was not recognized by the heuristic parser: {section}. Locate the actual heading or inspect that scope directly; no manuscript defect is inferred.",
+            }, ensure_ascii=False)]
         ranges = [sections[key]]
     else:
         ranges = list(sections.values()) if sections else [(1, len(lines))]

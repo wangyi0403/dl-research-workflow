@@ -1,4 +1,4 @@
-# DL Research Workflow 3.0
+# DL Research Workflow 4.0
 
 **从研究问题，到证据可追溯的论文。**
 
@@ -6,7 +6,7 @@
 
 [快速开始](#快速开始) · [完整流程](docs/WORKFLOW.md) · [设计对比](docs/COMPARISON_CN.md)
 
-![版本](https://img.shields.io/badge/version-3.0.0-2563eb)
+![版本](https://img.shields.io/badge/version-4.0.0-2563eb)
 ![核心技能](https://img.shields.io/badge/core_skills-18-16a34a)
 ![Agent入口](https://img.shields.io/badge/agents-Codex_%7C_Claude_Code_%7C_generic-7c3aed)
 ![许可](https://img.shields.io/badge/license-MIT-475569)
@@ -18,6 +18,8 @@
 ![科研工作流](resources/workflow-cn.png)
 
 *本图为流程概览；检查点位置与条件路径以[工作流规则](docs/WORKFLOW.md)为准。*
+
+**稿件数值可随结果表核验。** 把摘要和正文重复使用的数字绑定到最终 CSV 的一个单元格。表格改变后，Gate F 能报告旧值；分文件审稿也能在原句中读到实际数字。[绑定示例与命令](docs/06_result_tables.md#从结果表引用稿件数值)
 
 ## 这套模板解决什么问题？
 

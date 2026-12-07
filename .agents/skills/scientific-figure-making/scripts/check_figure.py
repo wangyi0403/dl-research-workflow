@@ -1,4 +1,4 @@
-"""Read-only figure file audit; this does not inspect scientific or visual layout.
+"""Read-only figure file audit with an opt-in check of rendered PDF geometry.
 
 check_figure(path, min_dpi=300, target_inches=None) returns (issues, info).
 Strict CLI exits 2 for FAIL, 3 for incomplete required checks (UNKNOWN), and
@@ -172,7 +172,8 @@ def _check_svg(path: str) -> list[tuple[str, str]]:
 
 
 def check_figure(path: str, min_dpi: int = 300,
-                 target_inches: tuple[float, float] | None = None
+                 target_inches: tuple[float, float] | None = None,
+                 *, pdf_layout: bool = False
                  ) -> tuple[list[tuple[str, str]], dict]:
     """Return issues (INFO/WARN/UNKNOWN/FAIL) and metadata without modifying files."""
     issues: list[tuple[str, str]] = []
@@ -185,12 +186,23 @@ def check_figure(path: str, min_dpi: int = 300,
         return [("FAIL", f"File does not exist: {path}")], info
     ext = _ext(path)
     info.update(ext=ext, size_bytes=os.path.getsize(path))
+    if pdf_layout and ext != "pdf":
+        issues.append(("UNKNOWN", "Rendered geometry check requires the exported PDF."))
     if ext in VECTOR_FORMATS:
         info["category"] = "vector"
         if ext == "pdf":
             sub_issues, sub_info = _check_pdf(path, target_inches)
             issues.extend(sub_issues)
             info.update(sub_info)
+            if pdf_layout and not any(severity == "FAIL" for severity, _ in sub_issues):
+                if __package__:
+                    from .pdf_layout import inspect_pdf_layout
+                else:
+                    from pdf_layout import inspect_pdf_layout
+
+                layout_issues, layout_info = inspect_pdf_layout(path)
+                issues.extend(layout_issues)
+                info.update(layout_info)
         elif ext == "svg":
             issues.extend(_check_svg(path))
             if target_inches is not None:
@@ -209,7 +221,7 @@ def check_figure(path: str, min_dpi: int = 300,
 def print_report(path: str, issues: list, info: dict) -> str:
     """Print and return the file-check verdict, not a publication approval."""
     print(f"\n--- {path} ---")
-    for key in ("category", "ext", "size_px", "dpi", "effective_dpi", "page_sizes_inches"):
+    for key in ("category", "ext", "size_px", "dpi", "effective_dpi", "page_sizes_inches", "pdf_layout_pages_checked"):
         if key in info:
             print(f"  {key}: {info[key]}")
     verdict = max((s for s, _ in issues), key=SEVERITY.__getitem__, default="PASS")
@@ -226,6 +238,7 @@ def _cli() -> int:
     parser.add_argument("--width-in", type=float, help="PDF export width / raster display width in inches")
     parser.add_argument("--height-in", type=float, help="PDF export height / raster display height in inches")
     parser.add_argument("--strict", action="store_true", help="Exit 2 for FAIL, 3 for incomplete required checks (UNKNOWN)")
+    parser.add_argument("--pdf-layout", action="store_true", help="Check actual PDF text boxes and straight strokes for possible collisions")
     args = parser.parse_args()
     if (args.width_in is None) != (args.height_in is None):
         parser.error("--width-in and --height-in must be supplied together")
@@ -237,7 +250,7 @@ def _cli() -> int:
         expanded.extend(glob.glob(pattern) or [pattern])
     verdicts = []
     for path in expanded:
-        issues, info = check_figure(path, min_dpi=args.min_dpi, target_inches=target)
+        issues, info = check_figure(path, min_dpi=args.min_dpi, target_inches=target, pdf_layout=args.pdf_layout)
         verdicts.append(print_report(path, issues, info))
     if args.strict:
         if "FAIL" in verdicts:

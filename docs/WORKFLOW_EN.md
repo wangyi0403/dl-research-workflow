@@ -13,6 +13,8 @@ resource limits, permissions and expected deliverables in `00_start.md`. Verify
 the project environment and available tools. A seed idea is not novelty evidence.
 The researcher determines scientific direction and external-action authorization.
 
+For numerical studies, verify numerical error and reference solutions. Reviews track extraction and synthesis rather than training runs. Existing manuscripts and older results re-enter at the first affected stage.
+
 ## Stage 1 — Evidence, questions, methods and experiments
 
 **1A: Data.** Use `research-data-audit` to examine observation units, missingness,
@@ -28,8 +30,7 @@ venue and check changed requirements instead of restarting selection.
 **1C: Questions.** Use `research-ideation` to generate evidence-backed candidates,
 compare recent work, test feasibility and keep alternatives. Record each question,
 claim, source identity, support location and unresolved assumption in 03.
-For engineering work, connect a consequential practical problem to a transferable
-measurement, physical or inferential question and falsifiable predictions.
+For engineering work, connect the practical problem to the actual contribution. Add a discriminating mechanism or transfer test only if the proposed claim depends on it.
 
 **Gate A:** Check question substance, credible evidence gap, testability, data
 availability, feasibility and alternatives. An untested mechanism is unresolved;
@@ -53,6 +54,8 @@ results. Engineering and mechanism claims require their corresponding evidence,
 not decorative extra datasets.
 
 ## Stage 2 — Run and interpret experiments
+
+Where a scientific conclusion relies on metric implementation, predeclare a discriminating behavior check in 05. For instance an ID-matched score should be invariant to row order. Compare expected and actual outcomes in 08 and resolve failures before promoting the claim.
 
 Verify a minimal batch, metrics, checkpoints, logs, seeds and expected costs before
 training. External servers or paid compute require matching authorization.
@@ -93,11 +96,29 @@ figures. Preserve numerical inputs, plotting code, units, uncertainty, labels an
 claim identities. Record reproducibility and actual-size visual checks in 10.
 
 **Gate E:** Figures and tables are reproducible, accurate, traceable and legible,
-with consistent captions and scientific meaning. If only checks requiring a complete
-manuscript remain, record CONDITIONAL with named tasks and a deadline before Gate F.
+with consistent captions and scientific meaning. Internal drafting can defer prose consistency or final layout of a non-decisive illustration with settled scientific content. Record each outstanding task in 10 and close it before Gate F passes.
 Critical unknown scientific evidence or failed figure validity cannot use this route.
 
 ## Stage 4 — Draft and verify the manuscript
+
+### Bound manuscript values
+
+When a verified result will appear repeatedly in LaTeX, create `paper/result-bindings.json` in the study. For example, the following binding expects a CSV in `results/tables/summary.csv` with a unique matching row. Adapt the names and selector to your real data.
+
+```json
+{"manuscript":"main.tex","values":{"Recall":{"table":"summary.csv","where":{"method":"proposed","split":"test"},"column":"recall","display":"fraction-as-percent","decimals":1}}}
+```
+
+Include `\input{generated-values}` in the main manuscript and use `\ResearchValueRecall{}` in prose. From the study root, with the writing profile installed:
+
+```bash
+python .agents/skills/paper-audit/scripts/bind_result_values.py write --project .
+python .agents/skills/paper-audit/scripts/bind_result_values.py check --project .
+```
+
+One generated TeX file carries all declared values. Use number for a value already on its reporting scale. Fraction-as-percent multiplies by 100 and adds a percent sign. Round to the declared decimal places (ties to even). Check the source calculation, unit, denominator and displayed PDF. Only explicit bindings are covered by this numerical check.
+
+### Drafting and review
 
 `paper-write` starts after the argument and critical evidence are ready and the
 appropriate D/E conditions hold. Use the project's chosen drafting language; a

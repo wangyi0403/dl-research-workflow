@@ -83,7 +83,7 @@ Check the central claim, reader questions, evidence location, transitions, close
 
 Check that planned figures/tables exist, are traceable to data or a documented source, use honest scales and uncertainty, remain interpretable without color alone, match manuscript terminology, and pass programmatic plus visual QA. Preserve an established project palette unless it is misleading or inaccessible; do not impose universal role colors.
 
-For initial drafting, `CONDITIONAL` may defer only consistency checks that depend on prose not yet written. Scientific validity, data provenance, reproducibility, and required checks on the figures/tables themselves must pass. Record the input version, each deferred item, owner, permitted drafting scope, and closure trigger in `docs/10_figure_report.md`; close them in the Gate E record after drafting and before Gate F passes. Gate F references these valid checks rather than repeating them; input changes invalidate only affected items under the project rules. Material scientific `unknown` or `fail` findings block the affected scope and cannot be deferred under this exception.
+Conditional initial drafting requires verified scientific content, data and provenance. Record any deferred prose consistency check or non-decisive illustration finishing task, owner, permitted scope, and closure trigger in 10. Close all such tasks before Gate F passes.
 
 ### Gate F — Pre-submission
 

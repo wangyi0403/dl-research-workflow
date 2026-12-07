@@ -101,6 +101,7 @@ class ChecklistItem:
     description: str
     passed: bool
     details: str = ""  # Additional context for failures
+    advisory: bool = False  # Diagnostic only; not a verified compliance requirement
 
 
 @dataclass
@@ -145,7 +146,7 @@ def gate_verdict(result: AuditResult) -> str:
         return "FAIL"
     if any(c.get("status") in {"error", "skipped"} for c in result.check_runs):
         return "UNKNOWN"
-    return "PASS" if all(item.passed for item in result.checklist) else "FAIL"
+    return "PASS" if all(item.passed for item in result.checklist if not item.advisory) else "FAIL"
 
 
 def audit_exit_code(result: AuditResult) -> int:
@@ -212,12 +213,12 @@ SEVERITY_DEDUCTIONS: dict[str, float] = {
 }
 
 SCORE_LABELS: list[tuple[float, str]] = [
-    (5.5, "Strong Accept"),
-    (4.5, "Accept"),
-    (3.5, "Borderline Accept"),
-    (2.5, "Borderline Reject"),
-    (1.5, "Reject"),
-    (0.0, "Strong Reject"),
+    (5.5, "High diagnostic score"),
+    (4.5, "High diagnostic score"),
+    (3.5, "Mid-range diagnostic score"),
+    (2.5, "Low diagnostic score"),
+    (1.5, "Low diagnostic score"),
+    (0.0, "Very low diagnostic score"),
 ]
 
 DEEP_REVIEW_SEVERITY_ORDER: dict[str, int] = {
@@ -290,7 +291,7 @@ def _score_label(score: float) -> str:
     for threshold, label in SCORE_LABELS:
         if score >= threshold:
             return label
-    return "Strong Reject"
+    return "Very low diagnostic score"
 
 
 def calculate_scores(issues: list[AuditIssue]) -> dict[str, float]:
@@ -885,7 +886,7 @@ def render_self_check_report(result: AuditResult) -> str:
     if result.checklist:
         lines.extend(["## Checklist", ""])
         for item in result.checklist:
-            lines.append(f"- [{'x' if item.passed else ' '}] {item.description}")
+            lines.append(f"- [ADVISORY] {item.description}" if item.advisory else f"- [{'x' if item.passed else ' '}] {item.description}")
             if not item.passed and item.details:
                 lines.append(f"  {item.details}")
     return "\n".join(lines)
@@ -1059,7 +1060,7 @@ def render_gate_report(result: AuditResult) -> str:
     if result.checklist:
         lines.extend(["## Checklist", ""])
         for item in result.checklist:
-            status = "[PASS]" if item.passed else "[FAIL]"
+            status = "[ADVISORY]" if item.advisory else ("[PASS]" if item.passed else "[FAIL]")
             lines.append(f"- {status} {item.description}")
             if not item.passed and item.details:
                 lines.append(f"  - {item.details}")
@@ -1121,6 +1122,7 @@ def render_json_report(result: AuditResult) -> str:
                 "description": c.description,
                 "passed": c.passed,
                 "details": c.details,
+                "advisory": c.advisory,
             }
             for c in result.checklist
         ],
@@ -1179,19 +1181,18 @@ def render_reaudit_report(result: AuditResult) -> str:
     partial = summary.get("partially_addressed", 0)
     remaining = summary.get("not_addressed", 0)
     new_count = summary.get("new", 0)
+    unverified = summary.get("unknown", 0)
     lines.append("| Metric | Count |")
     lines.append("|--------|-------|")
     lines.append(f"| Prior issues | {total_prior} |")
     lines.append(f"| Fully addressed | {fixed} |")
     lines.append(f"| Partially addressed | {partial} |")
     lines.append(f"| Not addressed | {remaining} |")
+    lines.append(f"| Unverified / not reported | {unverified} |")
     lines.append(f"| New issues | {new_count} |")
     lines.append("")
 
-    # Progress indicator
-    if total_prior > 0:
-        pct = round((fixed / total_prior) * 100)
-        lines.append(f"**Resolution rate**: {pct}% ({fixed}/{total_prior} fully resolved)")
+    lines.append("Closure requires the actual repair and comparable review coverage; a missing finding remains UNKNOWN.")
     lines.append("")
 
     # Prior issue verification

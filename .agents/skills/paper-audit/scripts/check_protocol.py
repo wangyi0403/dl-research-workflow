@@ -30,9 +30,6 @@ def parse_script_output(module_name: str, stdout: str) -> list[AuditIssue]:
                 priority=record.get("priority", {"Critical": "P0", "Major": "P1", "Minor": "P2"}[severity]),
                 message=str(record.get("message", record.get("description", "Unspecified checker finding"))),
             ))
-        if str(payload.get("status", "")).upper() in {"ERROR", "FAIL"} and not findings:
-            findings.append(AuditIssue(module_name.upper(), None, "Critical", "P0",
-                                       str(payload.get("message", "Checker reported failure without findings"))))
         return findings
 
     findings = []
@@ -73,9 +70,7 @@ def parse_script_output(module_name: str, stdout: str) -> list[AuditIssue]:
 
 
 def output_status(stdout: str, returncode: int, stderr: str, findings: list[AuditIssue]) -> str:
-    if returncode not in (0, 1) or "Traceback (most recent call last)" in stderr:
-        return "error"
-    if returncode != 0 and not findings:
+    if "Traceback (most recent call last)" in stderr:
         return "error"
     try:
         payload = json.loads(stdout)
@@ -83,8 +78,14 @@ def output_status(stdout: str, returncode: int, stderr: str, findings: list[Audi
         payload = None
     if isinstance(payload, dict):
         status = str(payload.get("status", "")).upper()
-        if status == "SKIP" or payload.get("fallback"):
+        if status in {"SKIP", "UNAVAILABLE"} or payload.get("fallback"):
             return "skipped"
         if status == "NOT_APPLICABLE":
             return "not_applicable"
+        if status in {"ERROR", "FAIL"} and not findings:
+            return "error"
+    if re.search(r"\[UNAVAILABLE\]", stdout):
+        return "skipped"
+    if returncode not in (0, 1) or (returncode != 0 and not findings):
+        return "error"
     return "findings" if findings else "pass"

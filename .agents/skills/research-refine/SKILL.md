@@ -18,7 +18,7 @@ Read `AGENTS.md`, `docs/03_idea_report.md`, data analysis, verified literature/e
 3. **Derive one candidate contribution.** Express a transferable design principle or knowledge claim before naming the method. Explain how it differs from closest work using verified evidence.
 4. **Design the smallest sufficient method.** Define inputs, outputs, modules, interfaces, training/inference path, and why each part tests or enables the hypothesis. Remove any module with no diagnostic, claim, or control purpose.
 5. **Specify failure modes.** List expected non-identifiability, distribution shift, weak-signal, label, data-coverage, and resource failure modes, including how each would be detected.
-6. **Build the validation chain.** Map every Claim ID to the required data, baseline/control, metric, ablation or intervention, uncertainty treatment, and stopping condition. Engineering work must separately test operational value, mechanism/design-principle evidence, and any transfer claim.
+6. **Build the validation chain.** Map every Claim ID to the required data, baseline/control, metric, ablation or intervention, uncertainty treatment, and stopping condition. For engineering work, test operational value under the stated conditions. Add mechanism or transfer evidence where the claim requires it.
 7. **Run a focused review.** Use the project's local review procedure or `$research-quality-gate` to test problem fidelity, mechanism specificity, parsimony, evidence sufficiency, feasibility, and drift. Record findings in the active Stage artifact; do not assume an unavailable sub-agent or external model.
 
 ## Non-negotiable constraints

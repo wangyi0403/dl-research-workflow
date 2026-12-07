@@ -7,6 +7,8 @@ description: "Review complete or revised academic manuscripts for scientific, me
 
 Review an existing manuscript against its intended contribution, evidence and confirmed venue. Keep deterministic screening, reviewer judgment and author decisions distinct. This Skill audits; an already-authorized editing workflow handles repairs without silently changing source evidence.
 
+For manuscripts with CSV-bound results, run `scripts/bind_result_values.py write|check --project .`. Gate mode rejects stale bound values. For multi-file TeX, use the main file and compare the extracted results with the rendered PDF.
+
 ## Modes
 
 | Intent | Mode | Result |

@@ -61,7 +61,6 @@ _TYPST_COMMENT_PREFIX = "//"
 # ===========================================================================
 
 TRACKED_PREFIXES = {"fig", "tab", "eq"}
-ORDERING_PREFIXES = {"fig", "tab"}
 
 
 # ===========================================================================
@@ -348,74 +347,6 @@ class ReferenceChecker:
                     ),
                 )
 
-    def check_ordering(self, labels: list[LabelInfo], refs: list[RefInfo]) -> None:
-        """Check first reference does not precede label definition. Severity: Minor, P2."""
-        label_lines: dict[str, int] = {lbl.name: lbl.line for lbl in labels}
-        first_ref_lines: dict[str, int] = {}
-        for ref in refs:
-            if ref.name not in first_ref_lines or ref.line < first_ref_lines[ref.name]:
-                first_ref_lines[ref.name] = ref.line
-
-        for name, ref_line in first_ref_lines.items():
-            prefix = self._extract_prefix(name)
-            if prefix not in ORDERING_PREFIXES:
-                continue
-            if name in label_lines and ref_line < label_lines[name]:
-                ref_repr = f"\\ref{{{name}}}" if self.mode == "latex" else f"@{name}"
-                self._add_issue(
-                    line=ref_line,
-                    severity="Minor",
-                    priority="P2",
-                    message=(
-                        f"Reference before definition: {ref_repr} at line {ref_line} "
-                        f"appears before label definition at line {label_lines[name]}"
-                    ),
-                )
-
-    def check_numbering_gaps(self, labels: list[LabelInfo]) -> None:
-        """Detect numbering gaps for labels with numeric suffixes. Severity: Minor, P2."""
-        numeric_suffix_re = re.compile(r"^(.*?)(\d+)$")
-        series: dict[str, list[tuple[int, int]]] = {}
-
-        for lbl in labels:
-            m = numeric_suffix_re.match(lbl.name)
-            if not m:
-                continue
-            base = m.group(1)
-            num = int(m.group(2))
-            if base not in series:
-                series[base] = []
-            series[base].append((num, lbl.line))
-
-        for series_key, entries in series.items():
-            if len(entries) < 2:
-                continue
-            entries_sorted = sorted(entries, key=lambda x: x[0])
-            numbers = [e[0] for e in entries_sorted]
-            for i in range(len(numbers) - 1):
-                if numbers[i + 1] - numbers[i] > 1:
-                    missing_start = numbers[i] + 1
-                    missing_end = numbers[i + 1] - 1
-                    missing_range = (
-                        str(missing_start)
-                        if missing_start == missing_end
-                        else f"{missing_start}–{missing_end}"
-                    )
-                    self._add_issue(
-                        line=entries_sorted[i][1],
-                        severity="Minor",
-                        priority="P2",
-                        message=(
-                            f"Numbering gap detected: {series_key}{missing_range} "
-                            f"missing between {series_key}{numbers[i]} and "
-                            f"{series_key}{numbers[i + 1]}"
-                        ),
-                    )
-
-    # ------------------------------------------------------------------
-    # Runner
-    # ------------------------------------------------------------------
-
     def run_all(self) -> list[dict]:
         """Run all checks and return the full issues list."""
         self.issues = []
@@ -424,8 +355,6 @@ class ReferenceChecker:
         self.check_undefined_refs(labels, refs)
         self.check_unreferenced_labels(labels, refs)
         self.check_caption_presence(labels)
-        self.check_ordering(labels, refs)
-        self.check_numbering_gaps(labels)
         return self.issues
 
 
@@ -482,7 +411,13 @@ def main() -> int:
         return 1
 
     try:
-        content = path.read_text(encoding="utf-8")
+        tex = None
+        if ext == ".tex":
+            from tex_sources import TexSources
+            tex = TexSources(path)
+            content = tex.text
+        else:
+            content = path.read_text(encoding="utf-8")
     except OSError as exc:
         print(f"[ERROR] Cannot read file: {exc}", file=sys.stderr)
         return 1
@@ -498,6 +433,16 @@ def main() -> int:
 
     checker = ReferenceChecker(content, str(path), mode=mode)
     issues = checker.run_all()
+    if tex:
+        for issue in issues:
+            line = issue.get("line")
+            if line and 1 <= line <= len(tex.locations):
+                document, original = tex.locations[line - 1]
+                issue["file"], issue["line"] = str(document), original
+                if document != tex.root:
+                    issue["message"] = f"{document}:{original}: {issue['message']}"
+        issues.extend({"module": "REFERENCES", "severity": "Critical", "priority": "P0",
+                       "line": None, "message": error} for error in dict.fromkeys(tex.errors))
 
     if args.json:
         print(json.dumps(issues, indent=2, ensure_ascii=False))

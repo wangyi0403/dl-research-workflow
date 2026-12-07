@@ -9,7 +9,11 @@ import unittest
 from pathlib import Path
 
 RUNNER = Path(__file__).resolve().parents[1] / "scripts/run_recorded.py"
-TEMPLATE = Path(__file__).resolve().parents[4] / "experiments/registry/experiments.csv"
+REGISTRY_HEADER = (
+    "experiment_id,status,claim_id,config_path,config_sha256,dataset_version,"
+    "split,seed,code_revision,environment,hardware,command,started_at,ended_at,"
+    "log_path,result_path,result_sha256,state_path,checkpoint_path,metrics,notes\n"
+)
 
 
 class RecordedRunTests(unittest.TestCase):
@@ -19,16 +23,18 @@ class RecordedRunTests(unittest.TestCase):
         for folder in ["experiments/configs", "experiments/registry", "results/data"]:
             (self.root / folder).mkdir(parents=True)
         (self.root / "experiments/configs/run.json").write_text('{"seed":7}', encoding="utf-8")
-        (self.root / "experiments/registry/experiments.csv").write_bytes(TEMPLATE.read_bytes())
+        (self.root / "experiments/registry/experiments.csv").write_text(REGISTRY_HEADER, encoding="utf-8")
 
     def tearDown(self):
         self.temporary.cleanup()
 
-    def execute(self, code, *, run_id="test-run", timeout=None):
+    def execute(self, code, *, run_id="test-run", timeout=None, seed="7", extra_outputs=()):
         args = [sys.executable, "-B", str(RUNNER), "run", "--project", str(self.root), "--id", run_id,
                 "--config", "experiments/configs/run.json", "--claim", "C1", "--dataset-version", "synthetic-v1",
-                "--split", "test", "--seed", "7", "--code-revision", "fixture-v1",
+                "--split", "test", "--seed", seed, "--code-revision", "fixture-v1",
                 "--expect", "results/data/output.json"]
+        for output in extra_outputs:
+            args += ["--expect", output]
         if timeout is not None:
             args += ["--timeout", str(timeout)]
         return subprocess.run(args + ["--", sys.executable, "-B", "-c", code], capture_output=True, text=True, timeout=10)
@@ -40,12 +46,78 @@ class RecordedRunTests(unittest.TestCase):
         with (self.root / "experiments/registry/experiments.csv").open(newline="", encoding="utf-8") as handle:
             return list(csv.DictReader(handle))
 
+    def test_invalid_preflight_leaves_no_run_artifacts(self):
+        registry = self.root / "experiments/registry/experiments.csv"
+        registry.write_text("experiment_id,status\n", encoding="utf-8")
+        refused = self.execute("raise AssertionError('must not launch')")
+        self.assertNotEqual(refused.returncode, 0)
+        self.assertIn("required provenance fields", refused.stderr)
+        self.assertFalse((self.root / "results/logs").exists())
+
+        registry.write_text(REGISTRY_HEADER, encoding="utf-8")
+        for timeout in (float("nan"), float("inf")):
+            with self.subTest(timeout=timeout):
+                refused = self.execute("raise AssertionError('must not launch')", timeout=timeout)
+                self.assertNotEqual(refused.returncode, 0)
+                self.assertIn("finite and positive", refused.stderr)
+                self.assertFalse((self.root / "results/logs").exists())
+
     def test_success_has_output_hash_and_complete_registry(self):
         result = self.execute("from pathlib import Path; Path('results/data/output.json').write_text('{\"value\":1}')")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.state()["status"], "COMPLETE")
         self.assertIn("results/data/output.json", self.state()["output_hashes"])
         self.assertEqual(self.rows()[0]["status"], "COMPLETE")
+
+    def test_execution_identity_is_frozen_before_child_runs(self):
+        result = self.execute(
+            "import json; from pathlib import Path; "
+            "s=json.loads(Path('results/logs/test-run/state.json').read_text()); "
+            "assert s['run_metadata']['seed']=='7'; "
+            "assert s['run_metadata']['claim_id']=='C1'; "
+            "Path('results/data/output.json').write_text('{}')"
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        state = self.state()
+        row = self.rows()[0]
+        self.assertEqual(state["schema_version"], 2)
+        for name, original in state["run_metadata"].items():
+            self.assertEqual(original, row[name], name)
+
+    def test_deterministic_run_records_no_random_seed(self):
+        result = self.execute("from pathlib import Path; Path('results/data/output.json').write_text('{}')",
+                              seed="not-applicable")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.state()["run_metadata"]["seed"], "not-applicable")
+        self.assertEqual(self.rows()[0]["seed"], "not-applicable")
+
+    def test_selected_downstream_artifact_integrity(self):
+        result = self.execute(
+            "from pathlib import Path; Path('results/data/output.json').write_text('{}'); "
+            "Path('results/data/model.bin').write_bytes(b'original checkpoint')",
+            extra_outputs=("results/data/model.bin",),
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        state_path = self.root / "results/logs/test-run/state.json"
+        original_state = state_path.read_bytes()
+        original_registry = (self.root / "experiments/registry/experiments.csv").read_bytes()
+
+        def verify(artifact="results/data/model.bin"):
+            return subprocess.run(
+                [sys.executable, "-B", str(RUNNER), "verify", "--project", str(self.root),
+                 "--id", "test-run", "--artifact", artifact],
+                capture_output=True, text=True, timeout=10,
+            )
+
+        self.assertEqual(verify().returncode, 0)
+        checkpoint = self.root / "results/data/model.bin"
+        checkpoint.write_bytes(b'replaced checkpoint')
+        self.assertIn("Artifact hash mismatch", verify().stderr)
+        checkpoint.unlink()
+        self.assertIn("Required artifact is missing", verify().stderr)
+        self.assertIn("No frozen output hash", verify("results/data/undeclared.bin").stderr)
+        self.assertEqual(state_path.read_bytes(), original_state)
+        self.assertEqual((self.root / "experiments/registry/experiments.csv").read_bytes(), original_registry)
 
     def test_failed_child_keeps_traceback_and_registry(self):
         result = self.execute("raise RuntimeError('deliberate failure')")

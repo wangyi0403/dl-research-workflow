@@ -6,6 +6,7 @@ import contextlib
 import csv
 import hashlib
 import json
+import math
 import os
 import platform
 import re
@@ -19,6 +20,15 @@ from pathlib import Path
 
 def timestamp() -> str:
     return datetime.now(timezone.utc).isoformat()
+
+
+def seed_value(value: str) -> str:
+    if value == "not-applicable":
+        return value
+    try:
+        return str(int(value))
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("Seed must be an integer or 'not-applicable'") from exc
 
 
 def sha256(path: Path) -> str:
@@ -63,15 +73,19 @@ def registry_lock(registry: Path):
         lock.unlink(missing_ok=True)
 
 
-def update_registry(registry: Path, row: dict, *, insert: bool) -> None:
-    with registry_lock(registry):
-        with registry.open(encoding="utf-8-sig", newline="") as handle:
-            reader = csv.DictReader(handle)
-            fields = reader.fieldnames
-            records = list(reader)
+def read_registry(registry: Path) -> tuple[list[str], list[dict]]:
+    with registry.open(encoding="utf-8-sig", newline="") as handle:
+        reader = csv.DictReader(handle)
+        fields = reader.fieldnames
         required = {"experiment_id", "status", "config_sha256", "result_path", "log_path"}
         if not fields or not required.issubset(fields):
             raise ValueError("Experiment registry does not have the required provenance fields")
+        return fields, list(reader)
+
+
+def update_registry(registry: Path, row: dict, *, insert: bool) -> None:
+    with registry_lock(registry):
+        fields, records = read_registry(registry)
         matches = [index for index, record in enumerate(records) if record["experiment_id"] == row["experiment_id"]]
         if insert and matches:
             raise ValueError("Experiment ID already exists; use a new ID")
@@ -109,18 +123,21 @@ def run(args) -> int:
         command.pop(0)
     if not command:
         raise ValueError("An explicit command is required")
-    if args.timeout is not None and args.timeout <= 0:
-        raise ValueError("Timeout must be positive")
+    if args.timeout is not None and (not math.isfinite(args.timeout) or args.timeout <= 0):
+        raise ValueError("Timeout must be finite and positive")
     with registry_lock(registry):
-        with registry.open(encoding="utf-8-sig", newline="") as handle:
-            if any(row.get("experiment_id") == args.id for row in csv.DictReader(handle)):
-                raise ValueError("Experiment ID already exists; use a new ID even when prior logs are absent")
+        _, records = read_registry(registry)
+        if any(row.get("experiment_id") == args.id for row in records):
+            raise ValueError("Experiment ID already exists; use a new ID even when prior logs are absent")
+
+    config_bytes = config.read_bytes()
+    config_hash = hashlib.sha256(config_bytes).hexdigest()
     log_root = inside(root, f"results/logs/{args.id}")
     log_root.mkdir(parents=True, exist_ok=False)
     state_path = log_root / "state.json"
-    config_hash = sha256(config)
-    (log_root / "config.snapshot").write_bytes(config.read_bytes())
+    (log_root / "config.snapshot").write_bytes(config_bytes)
     state = {
+        "schema_version": 2,
         "experiment_id": args.id, "status": "STARTING", "runner_pid": os.getpid(),
         "child_pid": None, "command": command, "config_path": args.config,
         "config_sha256": config_hash, "started_at": timestamp(), "ended_at": None,
@@ -138,6 +155,11 @@ def run(args) -> int:
         "started_at": state["started_at"], "log_path": log_root.relative_to(root).as_posix(),
         "result_path": args.expect[0],
         "state_path": state_path.relative_to(root).as_posix(),
+    }
+    # Preserve the execution identity independently of the editable registry index.
+    state["run_metadata"] = {
+        name: str(value) for name, value in row.items()
+        if name not in {"experiment_id", "status", "state_path"}
     }
     atomic_json(state_path, state)
     registered = False
@@ -194,6 +216,33 @@ def run(args) -> int:
     return exit_code
 
 
+def verify_artifacts(args) -> int:
+    """Read-only byte verification for explicitly selected downstream artifacts."""
+    root = args.project.resolve()
+    state_path = inside(root, f"results/logs/{args.id}/state.json")
+    state = json.loads(state_path.read_text(encoding="utf-8"))
+    if (not isinstance(state, dict) or state.get("experiment_id") != args.id
+            or state.get("status") != "COMPLETE" or state.get("exit_code") != 0):
+        raise ValueError("Artifact verification requires a successful terminal record")
+    frozen = state.get("output_hashes")
+    if not isinstance(frozen, dict):
+        raise ValueError("No output hashes frozen at run completion")
+    checked = {}
+    for relative in args.artifact:
+        path = inside(root, relative)
+        key = path.relative_to(root).as_posix()
+        expected = frozen.get(key)
+        if not isinstance(expected, str) or not re.fullmatch(r"[0-9a-f]{64}", expected):
+            raise ValueError(f"No frozen output hash for {key}")
+        if not path.is_file():
+            raise ValueError(f"Required artifact is missing: {key}")
+        if sha256(path) != expected:
+            raise ValueError(f"Artifact hash mismatch: {key}")
+        checked[key] = expected
+    print(json.dumps({"experiment_id": args.id, "verified_artifacts": checked}, ensure_ascii=False))
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     subparsers = parser.add_subparsers(dest="action", required=True)
@@ -204,7 +253,8 @@ def main() -> int:
     execute.add_argument("--claim", required=True)
     execute.add_argument("--dataset-version", required=True)
     execute.add_argument("--split", required=True)
-    execute.add_argument("--seed", type=int, required=True)
+    execute.add_argument("--seed", type=seed_value, required=True,
+                         help="Integer seed, or not-applicable for a deterministic run")
     execute.add_argument("--code-revision", required=True)
     execute.add_argument("--environment", default=f"Python {platform.python_version()}; record package versions in project state")
     execute.add_argument("--hardware", default=f"local {platform.machine()}; accelerator not inferred")
@@ -214,6 +264,11 @@ def main() -> int:
     status = subparsers.add_parser("status")
     status.add_argument("--project", type=Path, required=True)
     status.add_argument("--id", required=True)
+    verify = subparsers.add_parser("verify", help="Verify selected frozen artifacts without changing records")
+    verify.add_argument("--project", type=Path, required=True)
+    verify.add_argument("--id", required=True)
+    verify.add_argument("--artifact", action="append", required=True,
+                        help="Project-relative artifact needed for reuse; repeat to select multiple files")
     args = parser.parse_args()
     try:
         if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,95}", args.id):
@@ -222,6 +277,8 @@ def main() -> int:
             path = inside(args.project.resolve(), f"results/logs/{args.id}/state.json")
             print(path.read_text(encoding="utf-8"))
             return 0
+        if args.action == "verify":
+            return verify_artifacts(args)
         return run(args)
     except (OSError, ValueError, RuntimeError) as exc:
         print(str(exc), file=sys.stderr)

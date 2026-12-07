@@ -192,6 +192,22 @@ def _copy_workspace_references(workspace: Path) -> None:
         shutil.copy2(src, dest_dir / name)
 
 
+def figure_paths(source: Path, documents: dict[Path, str]) -> list[Path]:
+    """Resolve figure inputs against the main manuscript and graphics search paths."""
+    search = [source.parent]
+    for text in documents.values():
+        for match in re.finditer(r"\\graphicspath\s*\{((?:\s*\{[^{}]*\}\s*)+)\}", text):
+            search.extend(source.parent / p for p in re.findall(r"\{([^{}]+)\}", match[1]))
+    result = []
+    for document, text in documents.items():
+        for value in re.findall(r"\\includegraphics\*?(?:\s*\[[^\]]*\])?\s*\{([^}]+)\}", text):
+            image = Path(value)
+            names = [image] if image.suffix else [image.with_suffix(ext) for ext in (".pdf", ".png", ".jpg", ".jpeg", ".eps")]
+            candidates = [parent / name for parent in [*search, document.parent] for name in names]
+            result.append(next((p for p in candidates if p.is_file()), candidates[0]).resolve())
+    return result
+
+
 def prepare_workspace(input_path: str, output_dir: str = "paper/review_workspace") -> Path:
     """Create deep-review workspace files and return the workspace path."""
     source = Path(input_path).resolve()
@@ -200,7 +216,15 @@ def prepare_workspace(input_path: str, output_dir: str = "paper/review_workspace
 
     fmt = source.suffix.lower()
     parser = get_parser(str(source))
-    if fmt == ".pdf":
+    tex = None
+    if fmt == ".tex":
+        from tex_sources import TexSources
+        from bind_result_values import manuscript_check
+        tex = TexSources(source)
+        tex.require_complete()
+        manuscript_check(tex)
+        content = tex.text
+    elif fmt == ".pdf":
         content = parser.extract_text_from_file(str(source))
     else:
         content = source.read_text(encoding="utf-8")
@@ -217,13 +241,10 @@ def prepare_workspace(input_path: str, output_dir: str = "paper/review_workspace
         documents, _ = read_sources(source)
         for dependency in [*documents, *bibliography_paths(documents)]:
             inputs[str(dependency)] = hashlib.sha256(dependency.read_bytes()).hexdigest() if dependency.is_file() else "missing"
-        for document, text in documents.items():
-            for value in re.findall(r"\\includegraphics(?:\[[^\]]*\])?\{([^}]+)\}", text):
-                image = document.parent / value
-                candidates = [image] if image.suffix else [image.with_suffix(ext) for ext in (".pdf", ".png", ".jpg", ".eps")]
-                dependency = next((candidate for candidate in candidates if candidate.is_file()), image)
-                inputs[str(dependency.resolve())] = hashlib.sha256(dependency.read_bytes()).hexdigest() if dependency.is_file() else "missing"
-    input_hash = hashlib.sha256(json.dumps(inputs, sort_keys=True).encode("utf-8")).hexdigest()
+        for dependency in figure_paths(source, documents):
+            inputs[str(dependency)] = hashlib.sha256(dependency.read_bytes()).hexdigest() if dependency.is_file() else "missing"
+    fingerprint = {"inputs": inputs, "tex_reader": 3} if tex else inputs
+    input_hash = hashlib.sha256(json.dumps(fingerprint, sort_keys=True).encode("utf-8")).hexdigest()
     parent = Path(output_dir).resolve()
     workspace = parent / slug
     suffix = 0
@@ -258,6 +279,16 @@ def prepare_workspace(input_path: str, output_dir: str = "paper/review_workspace
         body = parser.clean_text(raw_body, keep_structure=True) if fmt != ".pdf" else raw_body
         section_texts[section["section_key"]] = body
         (sections_dir / section["file_name"]).write_text(body, encoding="utf-8")
+
+    if tex:
+        for section in section_index:
+            spans = []
+            for path, line in tex.locations[section["start_line"] - 1:section["end_line"]]:
+                if spans and spans[-1]["file"] == str(path) and spans[-1]["end_line"] + 1 == line:
+                    spans[-1]["end_line"] = line
+                else:
+                    spans.append({"file": str(path), "start_line": line, "end_line": line})
+            section["source_spans"] = spans
 
     section_index_path = workspace / "section_index.json"
     section_index_path.write_text(

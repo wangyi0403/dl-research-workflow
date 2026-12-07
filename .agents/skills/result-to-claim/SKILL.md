@@ -5,20 +5,21 @@ description: "Assess which completed experiments support, weaken, reject, or lea
 
 # Result-to-Claim Gate
 
-Use completed, traceable experiment records to set each Claim ID's permissible wording. This is an evidence gate, not a way to turn positive metrics into a stronger story.
+Use traceable results and evidence to set each Claim ID's permissible wording. Positive metrics do not justify a stronger story. Follow the research route in 00/WORKFLOW: actual computations require run provenance; reviews and historical results use their applicable source or retrospective-audit records without invented Experiment IDs.
 
-1. Start from `docs/00_start.md` and the Claim IDs under review. Read their entries in 03, planned comparisons in 05, source index in 06, and linked structured results and registry rows. Consult 07, logs and configurations for relevant deviations or provenance gaps; do not load every run. Record absent or incompatible sources rather than filling gaps from memory. Rebuild reported tables with their recorded aggregation command; keep numeric outputs generated from structured data, with 06 as the schema/source index.
-2. For every Claim ID, identify the planned comparison, analysis unit, data split, metric, uncertainty treatment, baseline, and failure or stopping condition.
-3. Classify the result as `promote`, `weaken`, `reject`, or `collect-more-evidence`. State the exact supported result, the unsupported extrapolation, and the smallest discriminating next check.
-4. For engineering research, decide separately whether the result supports: (a) the target engineering task under its stated operating constraints; (b) the proposed measurement, physical, or inference mechanism; and (c) any transfer claim. A task improvement alone does not establish (b) or (c).
-5. Write the decision, supporting Experiment IDs, confidence/uncertainty, and next action into `docs/08_analysis.md`. Preserve failed and null results. Update the same Claim ID in `docs/03_idea_report.md`: promote → promoted, weaken → weakened, reject → rejected, collect-more-evidence → needs-evidence. Analysis retains the decision evidence; do not maintain a second current-status ledger.
+1. Read the current state in `docs/00_start.md`, relevant Claim/Evidence IDs in 03, the protocol in 05, source index in 06 and linked results. Consult 07 and the corresponding registry rows, logs or configurations only where actual runs or deviations require them. Rebuild tables with their recorded generation command; 06 owns the schema/source index, not a second statistical protocol.
+2. Identify the planned comparison, analysis unit, inputs, metric/readout, uncertainty treatment, reference or baseline, and stopping condition as applicable to the design. Record absent or incompatible sources instead of filling gaps from memory.
+3. Resolve a failed prespecified behavioral check before interpreting the affected metric. Decide `promote`, `weaken`, `reject`, or `collect-more-evidence`. State the exact supported result, unsupported extrapolation and smallest next check that can change the decision.
+4. For engineering research, judge task value under the stated conditions separately from any claimed mechanism, causal explanation or transfer. Require the corresponding discriminating evidence only when that stronger claim is made.
+5. Record the decision, supporting Evidence/Experiment IDs, applicable uncertainty and next action in `docs/08_analysis.md`; preserve failed and null results. Update the same Claim ID in `docs/03_idea_report.md`: promote → promoted, weaken → weakened, reject → rejected, collect-more-evidence → needs-evidence. Keep one current-status table, with 08 retaining the rationale.
 
 ## Decision rules
 
-- A reported number is admissible only when its experiment ID, configuration, data version/split, seed treatment, and output path are traceable.
-- Do not call a mechanism established unless an intervention, ablation, counterfactual, condition shift, or similarly discriminating test supports it.
-- Do not call a result generalizable from one site, dataset, condition, or seed. State the actual scope.
-- When protocol validity is doubtful, route to design repair or rerun; when evidence is insufficient, weaken the claim; when the core mechanism fails, route to pivot or reject.
-- Do not silently edit the manuscript or rerun costly experiments. Report the decision and required authorization.
+- Each reported value needs a traceable source and analysis scope. For new runs, retain configuration, data version/split, seed treatment and outputs; historical results follow the independent audit in 06, and literature values point to the actual source passage or extraction.
+- Do not establish a mechanism from performance improvement alone; the proposed test must discriminate the claimed explanation from credible alternatives.
+- For a causal effect estimated from observational data, compare the reported estimand, sample, identifying assumptions and diagnostics with the approved design in 05. Record the conditions still needed for the causal interpretation. If the design is unresolved, state the supported descriptive or associational result or the evidence needed for a decision.
+- State the actual tested scope. One site, dataset, condition or seed does not establish a broader transfer claim.
+- Uncertainty and statistical procedures follow the design. Do not invent repetitions or intervals for deterministic results.
+- Invalid protocols route to design repair or rerun; insufficient evidence requires a narrower claim or more evidence; a defeated premise may require pivot or rejection. Advance manuscript repairs or reruns only within the current task and authorization.
 
-Report the Claim ID table, gate decision, unresolved conflicts, and the next smallest verifiable action.
+Report the Claim ID table, Gate C decision, unresolved conflicts and smallest verifiable next action.

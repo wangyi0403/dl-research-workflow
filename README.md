@@ -1,4 +1,4 @@
-# DL Research Workflow 3.0
+# DL Research Workflow 4.0
 
 **From a research question to an auditable paper.**
 
@@ -6,7 +6,7 @@
 
 [Quick start](#start-here) · [Workflow](docs/WORKFLOW_EN.md) · [Design comparison](docs/COMPARISON.md)
 
-![Version](https://img.shields.io/badge/version-3.0.0-2563eb)
+![Version](https://img.shields.io/badge/version-4.0.0-2563eb)
 ![Core skills](https://img.shields.io/badge/core_skills-18-16a34a)
 ![Agent interfaces](https://img.shields.io/badge/agents-Codex_%7C_Claude_Code_%7C_generic-7c3aed)
 ![License](https://img.shields.io/badge/license-MIT-475569)
@@ -18,6 +18,8 @@ A portable, evidence-driven research workspace for AI agents. Organize questions
 ![Research workflow](resources/workflow-en.png)
 
 *Overview illustration; checkpoint placement and conditional paths follow the [workflow guide](docs/WORKFLOW_EN.md).*
+
+**Reproducible manuscript numbers.** Bind a repeated LaTeX value to a uniquely selected CSV cell. A changed source table triggers a Gate F finding until the bound output is regenerated. The review workspace reads the number in its original sentence, including in split TeX manuscripts. [Worked example and commands](docs/WORKFLOW_EN.md#bound-manuscript-values)
 
 ## Why use it?
 

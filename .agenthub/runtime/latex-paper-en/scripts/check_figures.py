@@ -27,9 +27,9 @@ except ImportError:
 
 
 class FigureChecker:
-    def __init__(self, file_path: Path, min_dpi: int = 300):
+    def __init__(self, file_path: Path, min_dpi: int = 300, base_dir: Optional[Path] = None):
         self.file_path = file_path
-        self.root_dir = file_path.parent
+        self.root_dir = base_dir or file_path.parent
         self.min_dpi = min_dpi
         self.content = file_path.read_text(encoding="utf-8", errors="ignore")
         self.parser = get_parser(file_path)
@@ -40,7 +40,7 @@ class FigureChecker:
 
     def _parse_graphics_path(self):
         r"""Parse \graphicspath{{path1}{path2}} from LaTeX."""
-        match = re.search(r"\\graphicspath\{(.*?)\}", self.content, re.DOTALL)
+        match = re.search(r"\\graphicspath\s*\{((?:\s*\{[^{}]*\}\s*)+)\}", self.content)
         if match:
             paths = re.findall(r"\{([^}]+)\}", match.group(1))
             for p in paths:
@@ -110,8 +110,6 @@ class FigureChecker:
 
         # Format check
         if ext in [".png", ".jpg", ".jpeg", ".bmp"]:
-            issues.append(f"Raster format ({ext}) used. Prefer Vector (PDF/EPS).")
-
             # DPI check for raster images
             if Image is None:
                 issues.append(
@@ -122,22 +120,17 @@ class FigureChecker:
             try:
                 with Image.open(path) as img:
                     width, height = img.size
-                    # Assume typical figure width of 3 inches if metadata missing
-                    # This is a heuristic estimate
-                    width / 3.0
-
-                    # Try to get real DPI
+                    # Metadata DPI is a screening cue, not the effective resolution at final layout size.
                     info = img.info
                     if "dpi" in info:
                         dpi_x, dpi_y = info["dpi"]
                         if dpi_x < self.min_dpi or dpi_y < self.min_dpi:
                             issues.append(
-                                f"Low DPI: {int(dpi_x)}x{int(dpi_y)} (Min: {self.min_dpi})"
+                                f"Raster metadata DPI: {int(dpi_x)}x{int(dpi_y)}; verify effective DPI at final layout size against the applicable requirement (screening target: {self.min_dpi})."
                             )
                     else:
-                        # Fallback heuristic
-                        if width < 1000:  # Arbitrary threshold for "likely low res"
-                            issues.append(f"Potential low resolution (Width: {width}px)")
+                        if width < 1000:
+                            issues.append(f"Raster width: {width}px without DPI metadata; review at final layout size before judging resolution.")
 
             except Exception as e:
                 issues.append(f"Cannot analyze image: {e}")
@@ -146,17 +139,20 @@ class FigureChecker:
 
     def run(self):
         print(f"Checking figures in {self.file_path}...")
+        print("File access and raster metadata screening only; visual quality and effective resolution require layout review.")
         figures = self.find_figures()
 
         print(f"Found {len(figures)} figures.")
         print("-" * 60)
 
         issues_count = 0
+        blocking_count = 0
 
         for fig in figures:
             if fig["status"] == "MISSING":
                 print(f"[ERROR] Line {fig['line']}: Image not found: {fig['rel_path']}")
                 issues_count += 1
+                blocking_count += 1
                 continue
 
             quality_issues = self.check_quality(fig)
@@ -165,30 +161,33 @@ class FigureChecker:
                 for issue in quality_issues:
                     print(f"        - {issue}")
                 issues_count += 1
+                if any(issue.startswith("Cannot analyze image:") for issue in quality_issues):
+                    blocking_count += 1
             else:
                 print(f"[OK]    Line {fig['line']}: {fig['rel_path']}")
 
         print("-" * 60)
         if issues_count == 0:
-            print("✅ All figures passed check.")
+            print("No file-access issues or configured metadata review cues detected.")
             sys.exit(0)
         else:
-            print(f"⚠️ Found {issues_count} potential issues.")
-            sys.exit(1)
+            print(f"Found {issues_count} review item(s), including {blocking_count} file-access/read errors.")
+            sys.exit(1 if blocking_count else 0)
 
 
 def main():
     parser = argparse.ArgumentParser(description="Check figure quality")
     parser.add_argument("file", type=Path, help="Main file")
-    parser.add_argument("--min-dpi", type=int, default=300, help="Minimum DPI for raster images")
+    parser.add_argument("--min-dpi", type=int, default=300, help="Metadata screening target; verify effective DPI at the actual layout size")
 
+    parser.add_argument("--base-dir", type=Path, help="Manuscript directory for resolving figure paths")
     args = parser.parse_args()
 
     if not args.file.exists():
         print("File not found.")
         sys.exit(1)
 
-    checker = FigureChecker(args.file, args.min_dpi)
+    checker = FigureChecker(args.file, args.min_dpi, args.base_dir)
     checker.run()
 
 

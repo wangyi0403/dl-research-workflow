@@ -117,7 +117,7 @@ Treat these as discourse decisions rather than word substitutions:
 - **Unprompted question-and-answer**: if the text invents a reader question and immediately answers it, remove the question shell and state the supported point directly. Keep genuine research questions, dialogue, FAQ material, and explanations needed by the intended audience.
 - **Redundant self-explanation**: "this means", "this shows", "in other words", or their Chinese equivalents are candidates only when they merely repeat the previous sentence. Keep them when they add a nontrivial inference, scope condition, or interpretation.
 - **Report-like throat clearing**: retain a concise roadmap when the venue benefits from navigation; remove or compress generic announcements that simply restate the headings or promise a "detailed discussion" without content.
-- **Over-defensive tone**: do not pile up disclaimers, appeals to rigor, or self-protective qualifiers. Preserve the one that changes interpretation, and flag the rest for removal or author choice.
+- **Over-defensive tone**: do not pile up disclaimers, appeals to rigor, or self-protective qualifiers. Keep each independent condition that changes interpretation and merge caveats that repeat the same qualification.
 
 **Done when**: the prose addresses the actual reader and genre, not an invented questioner; explanations add information; caveats are calibrated; and no revision has added a personal stance, example, or detail that the author did not supply.
 

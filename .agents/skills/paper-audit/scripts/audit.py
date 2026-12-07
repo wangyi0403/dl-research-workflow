@@ -31,6 +31,7 @@ from report_generator import (
     render_peer_review_report,
     render_report,
 )
+from tex_sources import TexSources
 from verify_quotes import verify_quotes
 
 # --- Mode Configuration ---
@@ -64,7 +65,7 @@ MODE_CHECKS: dict[str, list[str]] = {
         "references",
         "visual",
     ],
-    # Legacy aliases kept for one compatibility cycle.
+    # Supported command aliases.
     "self-check": [
         "format",
         "grammar",
@@ -879,8 +880,9 @@ def run_deep_review(
     tavily_key: str = "",
     s2_key: str = "",
     regression: bool = False,
+    venue_rules_confirmed: bool = False,
 ) -> AuditResult:
-    """Run the end-to-end deep-review workflow with deterministic fallback lanes."""
+    """Prepare evidence and prompts, then load only actual recorded reviewer findings."""
     source_path = str(Path(file_path).resolve())
     review_dir = prepare_workspace(source_path)
     metadata = json.loads((review_dir / "metadata.json").read_text(encoding="utf-8"))
@@ -906,6 +908,7 @@ def run_deep_review(
         tavily_key=tavily_key,
         s2_key=s2_key,
         regression=regression,
+        venue_rules_confirmed=venue_rules_confirmed,
     )
     (review_dir / "phase0_context.md").write_text(
         export_phase0_context(phase0_result),
@@ -983,6 +986,7 @@ def _run_checklist(
     file_path: str,
     lang: str,  # noqa: ARG001
     venue: str = "",
+    venue_rules_confirmed: bool = False,
 ) -> list[ChecklistItem]:
     """Run pre-submission checklist checks (universal + venue-specific)."""
     items = []
@@ -1039,6 +1043,7 @@ def _run_checklist(
             "Anonymous submission (blind review check)",
             not has_author,
             "Author information detected — verify if blind review required" if has_author else "",
+            advisory=True,
         )
     )
 
@@ -1054,6 +1059,7 @@ def _run_checklist(
                 f"Mixed styles: ${inline_dollar}x $...$ and {inline_paren}x \\(...\\)"
                 if mixed
                 else "",
+                advisory=True,
             )
         )
 
@@ -1100,6 +1106,7 @@ def _run_checklist(
             "Acronyms defined on first use",
             len(undefined) <= 3,  # Allow some tolerance
             f"Potentially undefined: {undefined[:5]}" if undefined else "",
+            advisory=True,
         )
     )
 
@@ -1241,11 +1248,11 @@ def _run_checklist(
             return messages
 
         wrapper_messages = _messages_for(
-            ("floating algorithm environments", "not wrapped in a figure-like container")
+            ("floating algorithm environments", "Algorithm float detected.", "not wrapped in a figure-like container")
         )
-        caption_label_messages = _messages_for(("missing a caption", "missing a label"))
+        caption_label_messages = _messages_for(("missing a caption", "missing a label", "No caption was detected"))
         reference_messages = _messages_for(
-            ("never referenced", "first reference", "referenced before")
+            ("never referenced", "first reference", "referenced before", "first source reference")
         )
 
         return [
@@ -1270,6 +1277,7 @@ def _run_checklist(
     venue_key = venue.lower().strip()
     if venue_key and venue_key in VENUE_CONFIG:
         config = VENUE_CONFIG[venue_key]
+        preset_start = len(items)
 
         # Page limit check (heuristic: count \newpage or page-break markers)
         page_limit = config.get("page_limit")
@@ -1285,6 +1293,7 @@ def _run_checklist(
                     f"Estimated ~{est_pages} pages (limit: {page_limit})"
                     if over_limit
                     else f"Estimated ~{est_pages} pages",
+                    advisory=True,
                 )
             )
 
@@ -1348,34 +1357,27 @@ def _run_checklist(
             )
 
         if venue_key == "ieee":
-            items.extend(_collect_ieee_pseudocode_items())
+            for item in _collect_ieee_pseudocode_items():
+                # Pseudocode lexical cues are not deterministic venue constraints.
+                item.advisory = True
+                items.append(item)
+
+        for item in items[preset_start:]:
+            item.advisory = item.advisory or not venue_rules_confirmed
+            if not venue_rules_confirmed:
+                item.details = "Stored preset; verify the current venue, article type and stage. " + item.details
 
     return items
 
 
-def _find_section_for_line(
-    line_no: int | None,
-    sections: dict[str, tuple[int, int]],
-) -> str:
-    """Map a line number to its enclosing section name."""
-    if line_no is None:
-        return "unknown"
-    for sec_name, (start, end) in sections.items():
-        if start <= line_no <= end:
-            return sec_name
-    return "unknown"
-
-
-def _write_state_file(paper_path: Path, data: dict) -> Path:
-    """Write polish precheck state JSON next to the paper file."""
-    import json
-
-    state_dir = paper_path.parent / ".polish-state"
-    state_dir.mkdir(exist_ok=True)
-    state_file = state_dir / "precheck.json"
-    state_file.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"[polish-precheck] State written to: {state_file}")
-    return state_file
+def _source_location(issues, tex):
+    """Restore file/line locations from a flattened checker input."""
+    for issue in issues:
+        if issue.line and 1 <= issue.line <= len(tex.locations):
+            path, number = tex.locations[issue.line - 1]
+            issue.line = number
+            if path != tex.root:
+                issue.message = f"{os.path.relpath(path, tex.root.parent)}:{number}: {issue.message}"
 
 
 def run_polish_precheck(
@@ -1385,117 +1387,50 @@ def run_polish_precheck(
     lang: str | None = None,
     skip_logic: bool = False,
 ) -> AuditResult:
-    """
-    Fast precheck for polish mode.
-    Writes .polish-state/precheck.json next to the paper file.
-    Returns AuditResult for report rendering.
-    """
-    from datetime import datetime
-
+    """Check source prose and return findings without writing workspace files."""
     path = Path(file_path).resolve()
     fmt = path.suffix.lower()
     if fmt == ".pdf":
         raise ValueError("Polish mode requires .tex or .typ source (not PDF).")
 
-    content = path.read_text(encoding="utf-8")
+    tex = TexSources(path) if fmt == ".tex" else None
+    if tex:
+        tex.require_complete()
+    content = tex.text if tex else path.read_text(encoding="utf-8")
     parser = get_parser(file_path)
-
     if lang is None:
-        clean = parser.clean_text(content)
-        lang = detect_language(clean)
+        lang = detect_language(parser.clean_text(content))
 
     print(f"[polish-precheck] {path.name} | lang={lang} style={style}")
-
-    # Section map
-    raw_sections = parser.split_sections(content)  # dict[str, tuple[int,int]]
-    lines_list = content.split("\n")
-    sections_meta: dict = {}
-    for sec_name, (start, end) in raw_sections.items():
-        sec_lines = lines_list[start - 1 : end]
-        word_count = sum(len(parser.extract_visible_text(ln).split()) for ln in sec_lines)
-        sections_meta[sec_name] = {"start": start, "end": end, "word_count": word_count}
-
-    # Non-IMRaD detection
-    imrad_core = {"abstract", "introduction", "method", "experiment", "conclusion"}
-    non_imrad = len(imrad_core & set(raw_sections)) < 2
-
-    # Rule-based logic check (per-section, skip if --skip-logic)
-    precheck_issues: list[dict] = []
+    tasks = [("sentences", [["--max-words", "60", "--max-clauses", "3"]])]
     if not skip_logic:
-        logic_script = _resolve_script("logic", lang, fmt)
-        if logic_script:
-            for sec_name in raw_sections:
-                rc, stdout, _ = _run_check_script(logic_script, str(path), ["--section", sec_name])
-                if rc != -1 and stdout.strip():
-                    for issue in _parse_script_output("logic", stdout):
-                        precheck_issues.append(
-                            {
-                                "module": issue.module,
-                                "section": sec_name,
-                                "line": issue.line,
-                                "severity": issue.severity,
-                                "priority": issue.priority,
-                                "message": issue.message,
-                            }
-                        )
+        sections = parser.split_sections(content)
+        tasks.insert(0, ("logic", [["--section", name] for name in sections] or [[]]))
 
-    # Expression check (sentences)
-    expression_issues: list[dict] = []
-    sent_script = _resolve_script("sentences", lang, fmt)
-    if sent_script:
-        rc, stdout, _ = _run_check_script(
-            sent_script, str(path), ["--max-words", "60", "--max-clauses", "3"]
-        )
-        if rc != -1 and stdout.strip():
-            for issue in _parse_script_output("sentences", stdout):
-                expression_issues.append(
-                    {
-                        "module": issue.module,
-                        "section": _find_section_for_line(issue.line, raw_sections),
-                        "line": issue.line,
-                        "severity": issue.severity,
-                        "priority": issue.priority,
-                        "message": issue.message,
-                        "original": issue.original,
-                        "revised": issue.revised,
-                    }
-                )
+    issues = []
+    check_runs = []
+    with (tex.checker_path() if tex else contextlib.nullcontext(path)) as checker_input:
+        for module, calls in tasks:
+            script = _resolve_script(module, lang, fmt)
+            if script is None:
+                check_runs.append({"check": module, "status": "skipped", "detail": "Checker unavailable for this source."})
+                continue
+            for flags in calls:
+                code, stdout, stderr = _run_check_script(script, str(checker_input), flags)
+                findings = _parse_script_output(module, stdout)
+                if tex and checker_input != path:
+                    _source_location(findings, tex)
+                label = f"{module}/{flags[1]}" if flags[:1] == ["--section"] else module
+                status = output_status(stdout, code, stderr, findings)
+                check_runs.append({
+                    "check": label, "status": status, "exit_code": code,
+                    "detail": (stderr or stdout)[:500] if status in {"error", "skipped"} else "",
+                })
+                issues.extend(findings)
 
-    # Hard blockers = Critical severity
-    blockers = [i for i in precheck_issues if i["severity"] == "Critical"]
-
-    precheck_data = {
-        "file_path": str(path),
-        "language": lang,
-        "style": style,
-        "journal": journal,
-        "sections": sections_meta,
-        "precheck_issues": precheck_issues,
-        "expression_issues": expression_issues,
-        "blockers": blockers,
-        "non_imrad": non_imrad,
-        "skip_logic": skip_logic,
-        "generated_at": datetime.now().isoformat(),
-    }
-    _write_state_file(path, precheck_data)
-
-    # Return AuditResult so existing render_report() can display precheck issues
-    all_issues = [
-        AuditIssue(
-            module=i["module"],
-            line=i.get("line"),
-            severity=i["severity"],
-            priority=i["priority"],
-            message=i["message"],
-        )
-        for i in precheck_issues + expression_issues
-    ]
     return AuditResult(
-        file_path=str(path),
-        language=lang,
-        mode="polish",
-        venue=journal,
-        issues=all_issues,
+        file_path=str(path), language=lang, mode="polish", venue=journal,
+        issues=issues, check_runs=check_runs,
     )
 
 
@@ -1516,6 +1451,7 @@ def run_audit(
     tavily_key: str = "",
     s2_key: str = "",
     regression: bool = False,
+    venue_rules_confirmed: bool = False,
 ) -> AuditResult:
     """
     Run a complete paper audit.
@@ -1568,12 +1504,17 @@ def run_audit(
             tavily_key=tavily_key,
             s2_key=s2_key,
             regression=regression,
+            venue_rules_confirmed=venue_rules_confirmed,
         )
 
     # Step 1: Extract text
     parser = get_parser(str(path), pdf_mode=pdf_mode)
 
-    if fmt == ".pdf":
+    tex = TexSources(path) if fmt == ".tex" else None
+    if tex:
+        tex.require_complete()
+        content = tex.text
+    elif fmt == ".pdf":
         content = parser.extract_text_from_file(str(path))
     else:
         content = path.read_text(encoding="utf-8")
@@ -1596,6 +1537,16 @@ def run_audit(
     all_issues: list[AuditIssue] = []
     tasks: list[tuple[str, Path, list[str]]] = []
     check_runs: list[dict] = []
+
+    if tex:
+        from bind_result_values import manuscript_check
+        import csv
+        try:
+            if manuscript_check(tex):
+                check_runs.append({"check": "result-bindings", "status": "pass"})
+        except (OSError, ValueError, csv.Error) as exc:
+            all_issues.append(AuditIssue("RESULT-BINDINGS", None, "Critical", "P0", str(exc)))
+            check_runs.append({"check": "result-bindings", "status": "findings", "detail": str(exc)})
 
     for check_name in checks:
         if check_name == "checklist":
@@ -1630,32 +1581,40 @@ def run_audit(
         tasks.append((check_name, script, extra_args))
 
     # Run independent checks in parallel (up to 4 workers)
-    with ThreadPoolExecutor(max_workers=4) as executor:
-        future_to_check = {
-            executor.submit(_run_check_script, script, str(path), extra_args): check_name
-            for check_name, script, extra_args in tasks
-        }
+    with (tex.checker_path() if tex else contextlib.nullcontext(path)) as checker_input, ThreadPoolExecutor(max_workers=4) as executor:
+        future_to_check = {}
+        for check_name, script, flags in tasks:
+            # These two modules resolve their own source dependencies.
+            target = path if check_name in {"bib", "references"} else checker_input
+            if target != path and check_name == "figures" and script.parent == SCRIPTS_EN:
+                flags = [*flags, "--base-dir", str(path.parent)]
+            future_to_check[executor.submit(_run_check_script, script, str(target), flags)] = (check_name, target)
         for future in as_completed(future_to_check):
-            check_name = future_to_check[future]
+            check_name, target = future_to_check[future]
             try:
                 returncode, stdout, stderr = future.result()
             except Exception as exc:
                 returncode, stdout, stderr = -1, "", str(exc)
 
             issues = _parse_script_output(check_name, stdout)
+            if tex and target != path:
+                _source_location(issues, tex)
             status = output_status(stdout, returncode, stderr, issues)
+            detail = stderr[:500] if status in {"error", "skipped"} else ""
+            if status in {"error", "skipped"} and not detail:
+                try:
+                    diagnostic = json.loads(stdout)
+                    detail = str(diagnostic.get("message", diagnostic.get("diagnostic", "")))[:500] if isinstance(diagnostic, dict) else stdout[:500]
+                except (ValueError, TypeError):
+                    detail = stdout[:500]
             check_runs.append({"check": check_name, "status": status, "exit_code": returncode,
-                               "detail": stderr[:500] if status == "error" else ""})
-            if status == "error":
-                all_issues.append(AuditIssue(
-                    module="CHECK_RUNTIME", line=None, severity="Critical", priority="P0",
-                    message=f"{check_name} did not complete (exit {returncode}): {stderr[:300] or 'no recognized findings'}",
-                ))
+                               "detail": detail})
             all_issues.extend(issues)
             print(f"[audit] {check_name}: {status}; {len(issues)} findings")
 
     # Step 5: Run checklist (universal + venue-specific)
-    checklist = _run_checklist(content, str(path), lang, venue=venue)
+    with (tex.checker_path() if tex else contextlib.nullcontext(path)) as checker_input:
+        checklist = _run_checklist(content, str(checker_input), lang, venue=venue, venue_rules_confirmed=venue_rules_confirmed)
 
     # Step 5.5: Literature search (optional)
     literature_context = None
@@ -1796,7 +1755,7 @@ def export_phase0_context(result: AuditResult) -> str:
         lines.append("## Pre-Submission Checklist")
         lines.append("")
         for item in result.checklist:
-            check = "x" if item.passed else " "
+            check = "ADVISORY" if item.advisory else ("x" if item.passed else " ")
             detail = f" \u2014 {item.details}" if item.details else ""
             lines.append(f"- [{check}] {item.description}{detail}")
         lines.append("")
@@ -2037,11 +1996,12 @@ def run_reaudit(
     online: bool = False,
     email: str = "",
     scholar_eval: bool = False,
+    venue_rules_confirmed: bool = False,
 ) -> AuditResult:
     """Run a re-audit comparing current state against a previous report.
 
     Runs a fresh quick-audit and classifies prior issues as:
-    - FULLY_ADDRESSED: No matching issue found in fresh audit
+    - UNKNOWN: no matching finding; actual repair and comparable review coverage remain unverified
     - PARTIALLY_ADDRESSED: Similar issue exists but with lower severity
     - NOT_ADDRESSED: Same or worse issue still present
     Also identifies NEW issues not in the previous report.
@@ -2067,6 +2027,7 @@ def run_reaudit(
         online=online,
         email=email,
         scholar_eval=scholar_eval,
+        venue_rules_confirmed=venue_rules_confirmed,
     )
 
     # Step 2: Parse previous report and any structured issue bundle alongside it.
@@ -2115,9 +2076,9 @@ def run_reaudit(
                     "prior_module": prior["module"],
                     "prior_severity": prior["severity"],
                     "prior_message": prior["message"],
-                    "status": "FULLY_ADDRESSED",
+                    "status": "UNKNOWN",
                     "current_severity": None,
-                    "current_message": None,
+                    "current_message": "Not reported by this screen; verify the actual repair and comparable review coverage.",
                     "root_cause_key": prior.get("root_cause_key", ""),
                     "match_score": round(best_score, 2),
                 }
@@ -2144,6 +2105,7 @@ def run_reaudit(
                 1 for c in classifications if c["status"] == "PARTIALLY_ADDRESSED"
             ),
             "not_addressed": sum(1 for c in classifications if c["status"] == "NOT_ADDRESSED"),
+            "unknown": sum(1 for c in classifications if c["status"] == "UNKNOWN"),
             "new": len(new_issues),
         },
     }
@@ -2153,6 +2115,7 @@ def run_reaudit(
         f"[re-audit] Results: {summary['fully_addressed']} fixed, "
         f"{summary['partially_addressed']} partial, "
         f"{summary['not_addressed']} remaining, "
+        f"{summary['unknown']} unverified, "
         f"{summary['new']} new"
     )
 
@@ -2198,7 +2161,12 @@ Examples:
     parser.add_argument(
         "--venue",
         default="",
-        help="Target venue (e.g., neurips, ieee, acm)",
+        help="Target venue preset (advisory until confirmed against current requirements)",
+    )
+    parser.add_argument(
+        "--venue-rules-confirmed",
+        action="store_true",
+        help="Enable deterministic preset constraints only after verifying their exact current applicability; page estimates remain advisory",
     )
     parser.add_argument(
         "--lang",
@@ -2294,6 +2262,20 @@ Examples:
         parser.error("--previous-report is required for re-audit mode")
 
     try:
+        output_path = Path(args.output).resolve() if args.output else None
+        if output_path is not None:
+            inputs = [Path(args.file).resolve()]
+            if inputs[0].suffix.lower() == ".tex" and inputs[0].is_file():
+                from check_bibliography import bibliography_paths, read_sources
+                from prepare_review_workspace import figure_paths
+                documents, _ = read_sources(inputs[0])
+                inputs.extend([*documents, *bibliography_paths(documents), *figure_paths(inputs[0], documents)])
+            if args.previous_report:
+                inputs.append(Path(args.previous_report).resolve())
+            for source in inputs:
+                if output_path == source or (output_path.exists() and source.exists() and output_path.samefile(source)):
+                    raise ValueError(f"Audit report output conflicts with an input file: {source}")
+
         # Keep stdout machine-readable when JSON is requested.
         diagnostics = contextlib.redirect_stdout(sys.stderr) if args.format == "json" else contextlib.nullcontext()
         with diagnostics:
@@ -2307,6 +2289,7 @@ Examples:
                     online=getattr(args, "online", False),
                     email=getattr(args, "email", ""),
                     scholar_eval=getattr(args, "scholar_eval", False),
+                    venue_rules_confirmed=args.venue_rules_confirmed,
                 )
             else:
                 result = run_audit(
@@ -2326,6 +2309,7 @@ Examples:
                     tavily_key=getattr(args, "tavily_key", ""),
                     s2_key=getattr(args, "s2_key", ""),
                     regression=getattr(args, "regression", False),
+                    venue_rules_confirmed=args.venue_rules_confirmed,
                 )
 
         report = (
@@ -2334,8 +2318,8 @@ Examples:
             else render_report(result, report_style=getattr(args, "report_style", "deep-review"))
         )
 
-        if args.output:
-            Path(args.output).write_text(report, encoding="utf-8")
+        if output_path is not None:
+            output_path.write_text(report, encoding="utf-8")
             print(f"\n[audit] Report saved to: {args.output}", file=sys.stderr if args.format == "json" else sys.stdout)
         else:
             print("\n" + report)

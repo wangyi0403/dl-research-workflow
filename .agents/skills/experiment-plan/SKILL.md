@@ -43,6 +43,8 @@ Preserve established headings and records. Never replace `07_experiment_tracker.
 
 Run `research-quality-gate` Gate B once the contract is reviewable. State the highest-risk assumption, permitted first run and any remaining blocker. A filled plan is not execution evidence.
 
+When a consequential metric depends on an implementation assumption, choose a known-answer, invariance or directional test with justified conditions. For example, permuting prediction rows should preserve an ID-matched metric. Write the expectation in 05 and compare against the observed output in 08.
+
 ## Conditional references
 
 - `references/baseline-selection.md`: closest-work and baseline choice needs further detail.

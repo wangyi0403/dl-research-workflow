@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "template": "research-deep-learning-project",
-  "template_version": "3.0.0",
+  "template_version": "4.0.0",
   "install_policy": "core-on-initialize",
   "all_catalog_skills_selectable": true,
   "catalog": {

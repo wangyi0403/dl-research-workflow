@@ -42,6 +42,8 @@ Literature discovery, screening and synthesis feed the question/evidence map in 
 
 Nature Skills' literature pipeline, K-Dense's review tools and this template can serve different layers of the work. Design influence does not automatically supply their scheduled delivery, every database, specialized medical procedures or complete tool collections.
 
+[showyourwork](https://github.com/showyourwork/showyourwork) makes computed outputs manuscript dependencies. [Quarto Manuscript Template](https://github.com/Morrison-Lab/qmt/blob/main/index.qmd) embeds a named analysis output in the article. These patterns inform the optional CSV-to-LaTeX binding and freshness check. [CheckList](https://github.com/marcotcr/checklist) demonstrates task-specific known-answer, invariance and directional tests. Records 05 and 08 adapt that design to checks with scientifically justified expectations. These tools are not runtime dependencies.
+
 ## Sources and distribution scope
 
 Design influence follows the maintainer's development account; upstream capabilities are grounded in the linked project documentation, and implementation descriptions in this repository's current files and tools. Claims of specific code/text adaptation still require material-level attribution and licenses: see [NOTICE](../NOTICE.md). See [sources and distribution scope](ECOSYSTEM.md) for the actual bundled boundary.

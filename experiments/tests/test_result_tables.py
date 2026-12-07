@@ -102,7 +102,7 @@ class ResultTableTests(unittest.TestCase):
 
     def scheduler_run(
         self, experiment: str = "scheduler-1", *, metrics: dict | None = None,
-        result_relative: str | None = None, claim: str = "C-1",
+        result_relative: str | None = None, claim: str = "C-1", terminal_state: bool = True,
     ) -> dict:
         config = self.root / f"experiments/configs/{experiment}.json"
         config.parent.mkdir(parents=True, exist_ok=True)
@@ -121,6 +121,19 @@ class ResultTableTests(unittest.TestCase):
             result_sha256=digest(result), state_path="",
         )
         self.write_records([*self.read_records(), row])
+        if terminal_state:
+            state = {
+                "experiment_id": experiment, "status": "COMPLETE", "exit_code": 0,
+                "config_sha256": row["config_sha256"], "ended_at": row["ended_at"],
+                "run_metadata": {name: str(row[name]) for name in [
+                    "claim_id", "config_path", "config_sha256", "dataset_version", "split", "seed",
+                    "code_revision", "environment", "hardware", "command", "started_at", "log_path", "result_path",
+                ]},
+                "output_hashes": {row["result_path"]: row["result_sha256"]},
+            }
+            state_path = self.root / row["log_path"] / "state.json"
+            state_path.parent.mkdir(parents=True, exist_ok=True)
+            state_path.write_text(json.dumps(state), encoding="utf-8")
         return row
 
     def test_real_recorded_runs_pass_strict_metrics_and_frozen_hashes(self) -> None:
@@ -145,6 +158,34 @@ class ResultTableTests(unittest.TestCase):
         row = self.recorded_run()
         (self.root / row["config_path"]).write_text('{"seed": 99}', encoding="utf-8")
         self.assert_rejected(self.build("--strict", "--metric", "accuracy"), "Config hash mismatch")
+
+    def test_registry_relabel_cannot_reassign_frozen_execution_conditions(self) -> None:
+        original = self.recorded_run()
+        for name in ["claim_id", "dataset_version", "split", "seed", "code_revision",
+                     "environment", "hardware", "command", "started_at", "ended_at"]:
+            with self.subTest(field=name):
+                self.write_records([dict(original, **{name: "relabelled"})])
+                outcome = self.build("--strict", "--metric", "accuracy")
+                self.assert_rejected(outcome, "Run metadata mismatch")
+                self.assertIn(name, outcome.stderr)
+                self.assertFalse((self.root / "results/tables/run_metrics.csv").exists())
+        self.write_records([original])
+        self.assert_success(self.build("--strict", "--metric", "accuracy", "--dry-run"))
+
+    def test_missing_frozen_metadata_cannot_downgrade_strict_validation(self) -> None:
+        row = self.recorded_run()
+        state_path = self.root / row["state_path"]
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+        for metadata in [None, {"seed": "7"}]:
+            with self.subTest(metadata=metadata):
+                changed = dict(state)
+                if metadata is None:
+                    changed.pop("run_metadata")
+                else:
+                    changed["run_metadata"] = metadata
+                state_path.write_text(json.dumps(changed), encoding="utf-8")
+                self.assert_rejected(self.build("--strict", "--metric", "accuracy"), "frozen run metadata")
+                self.assertFalse((self.root / "results/tables/run_metrics.csv").exists())
 
     def test_missing_provenance_is_rejected(self) -> None:
         row = self.scheduler_run()
@@ -213,12 +254,12 @@ class ResultTableTests(unittest.TestCase):
         self.scheduler_run()
         self.assert_rejected(self.build("--strict"), "requires --metric")
 
-    def test_scheduler_frozen_hash_without_state_is_accepted(self) -> None:
-        row = self.scheduler_run()
+    def test_scheduler_hash_without_execution_record_is_not_strict_provenance(self) -> None:
+        row = self.scheduler_run(terminal_state=False)
         self.assertFalse((self.root / row["log_path"] / "state.json").exists())
-        self.assert_success(self.build("--strict", "--metric", "accuracy"))
+        self.assert_rejected(self.build("--strict", "--metric", "accuracy"), "No frozen run metadata")
 
-    def test_legacy_runner_uses_log_directory_terminal_hash(self) -> None:
+    def test_default_log_directory_terminal_record_is_supported(self) -> None:
         row = self.recorded_run()
         row["result_sha256"] = ""
         row["state_path"] = ""
@@ -229,7 +270,11 @@ class ResultTableTests(unittest.TestCase):
         row = self.scheduler_run()
         row["result_sha256"] = ""
         self.write_records([row])
-        self.assert_rejected(self.build("--strict", "--metric", "accuracy"), "No frozen result hash")
+        state_path = self.root / row["log_path"] / "state.json"
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+        state["output_hashes"] = {}
+        state_path.write_text(json.dumps(state), encoding="utf-8")
+        self.assert_rejected(self.build("--strict", "--metric", "accuracy"), "frozen result hash")
 
     def test_terminal_state_conflicts_are_rejected(self) -> None:
         row = self.recorded_run()
@@ -253,6 +298,29 @@ class ResultTableTests(unittest.TestCase):
                 before = asset.read_bytes()
                 self.assert_rejected(self.build("--strict", "--metric", "accuracy", "--overwrite", "--output", relative), "Output must be a CSV")
                 self.assertEqual(asset.read_bytes(), before)
+
+    def test_registered_secondary_artifact_is_protected_even_when_run_is_filtered(self) -> None:
+        self.scheduler_run("selected")
+        owner = self.scheduler_run("other")
+        relative = "results/tables/predictions.csv"
+        artifact = self.root / relative
+        artifact.parent.mkdir(parents=True, exist_ok=True)
+        artifact.write_text("id,prediction\\n1,0.6\\n", encoding="utf-8")
+        original = artifact.read_bytes()
+        state_path = self.root / owner["log_path"] / "state.json"
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+        for field in ("output_hashes", "expected_outputs"):
+            with self.subTest(field=field):
+                changed = dict(state)
+                if field == "output_hashes":
+                    changed[field] = {**state[field], relative: digest(artifact)}
+                else:
+                    changed[field] = [relative]
+                state_path.write_text(json.dumps(changed), encoding="utf-8")
+                result = self.build("--strict", "--metric", "accuracy", "--expect-run", "selected",
+                                    "--overwrite", "--output", relative)
+                self.assert_rejected(result, "source result file")
+                self.assertEqual(original, artifact.read_bytes())
 
     def test_output_cannot_overwrite_selected_source_inside_tables(self) -> None:
         row = self.scheduler_run(result_relative="results/tables/source.csv")

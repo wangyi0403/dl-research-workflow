@@ -28,3 +28,5 @@ jobs:
         run: python -B -m unittest discover -s .agents/skills/experiment-runner/tests -p "test_*.py"
       - name: Validate manuscript audit runtime
         run: python -B -m unittest discover -s .agents/skills/paper-audit/evals -p "test_*.py"
+      - name: Validate release package checks
+        run: python -B -m unittest discover -s .agents/skills/research-publication/tests -p "test_*.py"

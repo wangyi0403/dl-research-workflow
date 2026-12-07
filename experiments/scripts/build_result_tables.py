@@ -35,10 +35,11 @@ PROVENANCE_COLUMNS = {
     "claim_id", "config_path", "config_sha256", "dataset_version", "split", "seed",
     "code_revision", "environment", "hardware", "command", "started_at", "ended_at", "log_path",
 }
+FROZEN_METADATA_COLUMNS = (PROVENANCE_COLUMNS - {"ended_at"}) | {"result_path"}
 
 
 def verify_provenance(project: Path, record: dict, result_path: Path, digest: str) -> None:
-    """Compare inputs with hashes frozen by the runner or an external scheduler."""
+    """Compare registry labels and bytes with an independent terminal run record."""
     experiment_id = record["experiment_id"]
     missing = sorted(name for name in PROVENANCE_COLUMNS if not (record.get(name) or "").strip())
     if missing:
@@ -54,17 +55,34 @@ def verify_provenance(project: Path, record: dict, result_path: Path, digest: st
         project, Path(state_ref) if state_ref else Path(record["log_path"]) / "state.json",
         must_exist=bool(state_ref),
     )
-    if state_path.is_file():
-        state = json.loads(state_path.read_text(encoding="utf-8-sig"))
-        if (not isinstance(state, dict) or state.get("experiment_id") != experiment_id
-                or state.get("status") != "COMPLETE" or state.get("exit_code") != 0
-                or state.get("config_sha256") != config_hash):
-            raise ValueError(f"Invalid terminal state for {experiment_id}")
-        output_hashes = state.get("output_hashes")
-        frozen_hash = output_hashes.get(result_path.relative_to(project).as_posix()) if isinstance(output_hashes, dict) else None
-        if not isinstance(frozen_hash, str) or (expected_hash and expected_hash != frozen_hash.lower()):
-            raise ValueError(f"Missing or conflicting frozen result hash for {experiment_id}")
-        expected_hash = frozen_hash.lower()
+    if not state_path.is_file():
+        raise ValueError(
+            f"No frozen run metadata for {experiment_id}; supply an equivalent terminal state "
+            "or use the documented historical-result audit route"
+        )
+    state = json.loads(state_path.read_text(encoding="utf-8-sig"))
+    if (not isinstance(state, dict) or state.get("experiment_id") != experiment_id
+            or state.get("status") != "COMPLETE" or state.get("exit_code") != 0
+            or state.get("config_sha256") != config_hash):
+        raise ValueError(f"Invalid terminal state for {experiment_id}")
+    metadata = state.get("run_metadata")
+    if not isinstance(metadata, dict):
+        raise ValueError(
+            f"No frozen run metadata for {experiment_id}; do not backfill historical execution facts"
+        )
+    for name in sorted(FROZEN_METADATA_COLUMNS):
+        original = metadata.get(name)
+        if not isinstance(original, str) or not original.strip():
+            raise ValueError(f"Incomplete frozen run metadata for {experiment_id}: {name}")
+        if original != record.get(name):
+            raise ValueError(f"Run metadata mismatch for {experiment_id}: {name}")
+    if state.get("ended_at") != record["ended_at"]:
+        raise ValueError(f"Run metadata mismatch for {experiment_id}: ended_at")
+    output_hashes = state.get("output_hashes")
+    frozen_hash = output_hashes.get(result_path.relative_to(project).as_posix()) if isinstance(output_hashes, dict) else None
+    if not isinstance(frozen_hash, str) or (expected_hash and expected_hash != frozen_hash.lower()):
+        raise ValueError(f"Missing or conflicting frozen result hash for {experiment_id}")
+    expected_hash = frozen_hash.lower()
     if not re.fullmatch(r"[0-9a-f]{64}", expected_hash):
         raise ValueError(f"No frozen result hash for {experiment_id}; record it at run completion")
     if expected_hash != digest:
@@ -341,6 +359,21 @@ def main() -> int:
                     if raw_path:
                         protected_paths.add((project / raw_path).resolve())
                 raw_log_path = (record.get("log_path") or "").strip()
+                state_ref = (record.get("state_path") or "").strip()
+                if state_ref or raw_log_path:
+                    state_path = confined_path(project, Path(state_ref) if state_ref else Path(raw_log_path) / "state.json", must_exist=False)
+                    if state_path.is_file():
+                        state = json.loads(state_path.read_text(encoding="utf-8-sig"))
+                        if not isinstance(state, dict):
+                            raise ValueError(f"Invalid run state: {state_path}")
+                        declared = state.get("expected_outputs", [])
+                        frozen = state.get("output_hashes", {})
+                        if not isinstance(declared, list) or not isinstance(frozen, dict):
+                            raise ValueError(f"Invalid artifact inventory: {state_path}")
+                        for artifact in [*declared, *frozen]:
+                            if not isinstance(artifact, str) or not artifact.strip():
+                                raise ValueError(f"Invalid artifact path in {state_path}")
+                            protected_paths.add((project / artifact).resolve())
                 if raw_log_path and output_path.is_relative_to((project / raw_log_path).resolve()):
                     raise ValueError("Output path overlaps a run's log/state directory")
         if output_path in protected_paths:

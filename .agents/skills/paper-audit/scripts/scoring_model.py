@@ -1,9 +1,9 @@
 """
 Linear Regression Scoring Model for ScholarEval.
 
-Provides a trained/trainable regression model for predicting overall paper
-quality from 9 dimension scores + interaction features.
-Falls back to weighted average when untrained.
+Combines supplied diagnostic dimensions with configured coefficients.
+The module does not establish scientific quality, acceptance probability or
+a calibrated statistical interval. Without coefficients it uses a weighted average.
 """
 
 from __future__ import annotations
@@ -15,17 +15,17 @@ from pathlib import Path
 
 @dataclass
 class ScoringPrediction:
-    """Prediction result from the scoring model."""
+    """Diagnostic summary from configured weights."""
 
     predicted_score: float
-    confidence_interval: tuple[float, float]  # 95% CI
+    confidence_interval: tuple[float, float] | None  # No calibrated interval is estimated
     feature_contributions: dict[str, float] = field(default_factory=dict)
-    decision: str = ""  # readiness label
+    decision: str = ""  # diagnostic label
     model_type: str = ""  # "regression" or "weighted_average"
 
 
 class RegressionScorer:
-    """Ridge regression scorer for paper quality prediction."""
+    """Configured linear combination of diagnostic dimensions."""
 
     FEATURE_NAMES: list[str] = [
         # 9 base dimensions
@@ -54,18 +54,18 @@ class RegressionScorer:
     ):
         self.coefficients: dict[str, float] = coefficients or {}
         self.intercept = intercept
-        self._is_trained = bool(coefficients)
+        self._has_coefficients = bool(coefficients)
 
     def predict(
         self,
         dimension_scores: dict[str, float | None],
         critical_count: int = 0,
     ) -> ScoringPrediction:
-        """Predict overall score from dimension scores.
+        """Summarize supplied diagnostic dimensions.
 
-        Falls back to weighted average if untrained.
+        Use a weighted average when no coefficients are configured.
         """
-        if not self._is_trained:
+        if not self._has_coefficients:
             return self._fallback_predict(dimension_scores)
 
         features = self._extract_features(dimension_scores, critical_count)
@@ -74,9 +74,7 @@ class RegressionScorer:
         )
         score = max(1.0, min(10.0, score))
 
-        # Simple CI estimate based on model uncertainty
-        ci_width = 0.5
-        ci = (max(1.0, score - ci_width), min(10.0, score + ci_width))
+        # Configured weights do not provide a calibrated sampling distribution.
 
         # Feature contributions
         contributions = {
@@ -87,14 +85,14 @@ class RegressionScorer:
 
         return ScoringPrediction(
             predicted_score=round(score, 1),
-            confidence_interval=(round(ci[0], 1), round(ci[1], 1)),
+            confidence_interval=None,
             feature_contributions=contributions,
             decision=self._score_to_decision(score),
             model_type="regression",
         )
 
     def _fallback_predict(self, dimension_scores: dict[str, float | None]) -> ScoringPrediction:
-        """Weighted average fallback matching v2.0 behavior."""
+        """Summarize available diagnostic dimensions without a statistical interval."""
         from scholar_eval import SCHOLAR_EVAL_DIMENSIONS, get_readiness_label
 
         total_weight = 0.0
@@ -111,10 +109,7 @@ class RegressionScorer:
 
         return ScoringPrediction(
             predicted_score=round(avg, 1),
-            confidence_interval=(
-                round(max(1.0, avg - 1.5), 1),
-                round(min(10.0, avg + 1.5), 1),
-            ),
+            confidence_interval=None,
             feature_contributions={},
             decision=get_readiness_label(avg),
             model_type="weighted_average",
@@ -183,5 +178,5 @@ class RegressionScorer:
         """
         raise NotImplementedError(
             "Training requires labeled data (OpenReview/PeerRead). "
-            "Use default model or provide pre-trained coefficients."
+            "Supply externally documented coefficients only when that diagnostic is required."
         )

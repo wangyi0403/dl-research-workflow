@@ -12,26 +12,10 @@ from parsers import extract_latex_citation_keys
 
 def read_sources(source: Path) -> tuple[dict[Path, str], list[dict]]:
     """Follow explicit local TeX includes; report unresolved inputs instead of guessing."""
-    documents: dict[Path, str] = {}
-    issues: list[dict] = []
-
-    def visit(path: Path) -> None:
-        path = path.resolve()
-        if path in documents:
-            return
-        if not path.is_file():
-            issues.append({"severity": "error", "message": f"Included TeX file not found: {path}"})
-            return
-        text = re.sub(r"(?<!\\)%[^\n]*", "", path.read_text(encoding="utf-8"))
-        documents[path] = text
-        for target in re.findall(r"\\(?:input|include)\s*\{([^}]+)\}", text):
-            included = path.parent / target
-            if not included.suffix:
-                included = included.with_suffix(".tex")
-            visit(included)
-
-    visit(source)
-    return documents, issues
+    from tex_sources import TexSources
+    tex = TexSources(source)
+    docs = {p: re.sub(r"(?<!\\)((?:\\\\)*)%[^\n]*", r"\1", text) for p, text in tex.documents.items()}
+    return docs, [{"severity": "error", "message": e} for e in dict.fromkeys(tex.errors)]
 
 
 def bibliography_paths(documents: dict[Path, str]) -> list[Path]:
@@ -44,7 +28,10 @@ def bibliography_paths(documents: dict[Path, str]) -> list[Path]:
                 path = source.parent / target.strip()
                 if not path.suffix:
                     path = path.with_suffix(".bib")
-                path = path.resolve()
+                main_path = next(iter(documents)).parent / target.strip()
+                if not main_path.suffix:
+                    main_path = main_path.with_suffix(".bib")
+                path = (main_path if main_path.is_file() else path).resolve()
                 if path not in found:
                     found.append(path)
     return found

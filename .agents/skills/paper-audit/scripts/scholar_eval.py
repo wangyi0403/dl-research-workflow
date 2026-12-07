@@ -7,7 +7,7 @@ for academic papers using a script + LLM two-stage approach.
 
 Stage 1 (Script): Computes scores for Soundness, Clarity, Presentation,
     and partial Reproducibility from audit issue data.
-Stage 2 (LLM): Claude evaluates Novelty, Significance, Ethics,
+Stage 2 (Reviewer): An authorized reviewer assesses Novelty, Significance, Ethics,
     and full Reproducibility via structured prompts in SKILL.md.
 
 Usage:
@@ -39,12 +39,12 @@ SCHOLAR_EVAL_DIMENSIONS: dict[str, dict] = {
 }
 
 READINESS_LABELS: list[tuple[float, str]] = [
-    (9.0, "Strong Accept — Ready for top venue"),
-    (8.0, "Accept — Publication ready"),
-    (7.0, "Ready with minor revisions"),
-    (6.0, "Major revisions needed"),
-    (5.0, "Significant rework required"),
-    (0.0, "Not ready for submission"),
+    (9.0, "High diagnostic score; assessed scope applies"),
+    (8.0, "High diagnostic score; inspect actual findings"),
+    (7.0, "Mid-range diagnostic score"),
+    (6.0, "Mid-range diagnostic score; inspect concerns"),
+    (5.0, "Low diagnostic score"),
+    (0.0, "Low diagnostic score; inspect actual findings"),
 ]
 
 # Deduction rules (on 1-10 scale)
@@ -225,13 +225,13 @@ def _weighted_average(scores: dict[str, float | None]) -> float | None:
 
 
 def get_readiness_label(overall_score: float | None) -> str:
-    """Map overall score to publication readiness label."""
+    """Map an optional diagnostic score to a descriptive band."""
     if overall_score is None:
         return "Insufficient data for assessment"
     for threshold, label in READINESS_LABELS:
         if overall_score >= threshold:
             return label
-    return "Not ready for submission"
+    return "Low diagnostic score; inspect actual findings"
 
 
 def build_result(
@@ -305,7 +305,7 @@ def render_scholar_eval_report(result: ScholarEvalResult) -> str:
         lines.append(f"| {dim.title()} | {score_str} | {weight_str} | {source} | {evidence} |")
 
     lines.append("")
-    lines.append(f"**Publication Readiness**: {result.readiness_label}")
+    lines.append(f"**Diagnostic Summary**: {result.readiness_label}")
 
     # Show which dimensions need LLM evaluation
     missing = [

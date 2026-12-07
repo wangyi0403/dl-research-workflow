@@ -24,7 +24,7 @@ def diff_issues(previous: list[dict], current: list[dict]) -> dict:
     for key, old_issue in previous_by_key.items():
         new_issue = current_by_key.get(key)
         if new_issue is None:
-            status = "FULLY_ADDRESSED"
+            status = "UNKNOWN"
         elif old_issue.get("severity") == new_issue.get("severity"):
             status = "NOT_ADDRESSED"
         else:
@@ -37,6 +37,7 @@ def diff_issues(previous: list[dict], current: list[dict]) -> dict:
                 "previous_severity": old_issue.get("severity"),
                 "current_severity": new_issue.get("severity") if new_issue else None,
                 "status": status,
+                "verification_note": "Not reported is not proof of repair; inspect the actual artifact and matching review scope." if new_issue is None else "Compare the recorded issue with the current evidence before closing it.",
             }
         )
 

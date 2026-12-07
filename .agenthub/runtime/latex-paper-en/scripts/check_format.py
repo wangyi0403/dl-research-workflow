@@ -67,13 +67,16 @@ class FormatChecker:
 
         # Verbosity level
         if strict:
-            cmd.extend(["-v3"])  # More warnings
+            cmd.extend(["-v3"])  # Verbose presentation with explicit machine fields below
         else:
             cmd.extend(["-v0", "-q"])  # Quiet mode
 
         # Config file
         if self.config:
             cmd.extend(["-l", self.config])
+
+        # Explicit machine fields keep warning/error parsing independent of verbosity.
+        cmd.extend(["-f", "%f:%l:%c: %k %n: %m\n"])
 
         # Add input file
         cmd.append(str(self.tex_file))
@@ -89,11 +92,22 @@ class FormatChecker:
             )
 
             issues = self._parse_output(result.stdout + result.stderr)
+            if result.returncode != 0 and not issues:
+                return {
+                    "status": "ERROR",
+                    "message": f"chktex exited with code {result.returncode}; no structured diagnostics were parsed.",
+                    "issues": [],
+                    "diagnostic": (result.stdout + result.stderr).strip()[:2000],
+                    "returncode": result.returncode,
+                    "fallback": False,
+                }
+            has_errors = any(issue["level"] == "ERROR" for issue in issues)
 
             return {
-                "status": "PASS" if not issues else "WARNING",
+                "status": "ERROR" if has_errors else ("PASS" if not issues else "WARNING"),
                 "message": f"Found {len(issues)} issues",
                 "issues": issues,
+                "returncode": result.returncode,
                 "fallback": False,
             }
 
@@ -139,6 +153,8 @@ class FormatChecker:
         lines.append(f"File: {self.tex_file}")
         lines.append(f"Status: {result['status']}")
         lines.append(f"Message: {result['message']}")
+        if result.get("diagnostic"):
+            lines.append(result["diagnostic"])
 
         if result.get("fallback"):
             lines.append("")

@@ -28,7 +28,7 @@ Complete the research-question card in `docs/03_idea_report.md`:
 - current evidence, missing evidence, support criterion, and falsification criterion;
 - data, compute, time, expertise, and authorization constraints.
 
-For engineering research, distinguish the field problem, the reusable measurement/physical/inference question, and the proposed method used to test it.
+For engineering research, distinguish the field problem, the proposed contribution, and the evidence needed to test it. Form a mechanism or transfer hypothesis when it is part of the claim.
 
 ### 2. Establish evidence readiness
 

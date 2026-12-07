@@ -7,6 +7,8 @@ description: "Create publication figures from data with claim-aware charts, hone
 
 Choose what the figure must establish before drawing it. A polished plot that answers the wrong question or hides uncertainty is a failed figure.
 
+For complex multi-panel PDF exports, use the optional final-layout check in `scripts/check_figure.py`. Inspect the indicated locations on the final page at publication size and record the disposition in 10.
+
 ## Scope
 
 Use for reproducible quantitative figures such as lines, scatter plots, grouped comparisons, distributions, box/violin/point plots, heatmaps, error bars, and multi-panel layouts.

@@ -128,6 +128,13 @@ def check(target):
         require((target / relative).is_dir(), f"Missing directory {relative}")
     installed = {p.name for p in (target / ".agents/skills").glob("*") if (p / "SKILL.md").is_file()}
     require(expected <= installed, "Missing selected skills: " + ", ".join(sorted(expected - installed)))
+    version_file = target / "VERSION"
+    require(version_file.is_file() and version_file.read_text(encoding="utf-8").strip() == spec["template_version"],
+            "VERSION and manifest disagree.")
+    if int(spec["template_version"].split(".")[0]) >= 4 and "paper-audit" in expected:
+        for name in ("bind_result_values.py", "tex_sources.py"):
+            require((target / ".agents/skills/paper-audit/scripts" / name).is_file(),
+                    f"Missing manuscript value/review support: {name}")
     for name in installed:
         text = (target / ".agents/skills" / name / "SKILL.md").read_text(encoding="utf-8")
         require(text.startswith("---\n"), f"Missing skill frontmatter: {name}")
