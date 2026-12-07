@@ -24,7 +24,7 @@ from report_generator import AuditResult, ChecklistItem, audit_exit_code, render
 class AuditRuntimeTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(prefix="agenthub-audit-", dir=os.environ.get("AGENTHUB_TEST_ROOT"))
-        self.root = Path(self.temporary.name)
+        self.root = Path(self.temporary.name).resolve()
 
     def tearDown(self):
         self.temporary.cleanup()
