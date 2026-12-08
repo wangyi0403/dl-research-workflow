@@ -50,7 +50,7 @@ For each section:
 4. keep observation, interpretation, mechanism claim, and speculation distinct;
 5. leave an explicit unresolved marker rather than completing a sentence from memory.
 
-Use the section-specific references only when that section is being drafted. Read `references/paragraph-flow.md` for structural repair, `references/related-work.md` for positioning, and `references/discussion-conclusion.md` for interpretation. Examples are optional reasoning patterns; their facts, counts and suggested phrasing are not requirements for this manuscript.
+Use the section-specific references only when that section is being drafted. Read `references/paragraph-flow.md` for paragraph planning, structural repair or learning from a suitable exemplar, `references/related-work.md` for positioning, and `references/discussion-conclusion.md` for interpretation. Examples are optional reasoning patterns; their facts, counts and suggested phrasing are not requirements for this manuscript.
 
 ### 3. Chinese review rounds when applicable
 
