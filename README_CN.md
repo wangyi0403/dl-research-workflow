@@ -35,8 +35,8 @@
 下载或克隆本仓库，使用 Python 3.10+。**从发布仓库目录**执行以下命令，在仓库之外创建独立研究项目；初始化仅依赖标准库。
 
 ```bash
-python tools/project.py init ../my-study --agent generic --profile research --dry-run
-python tools/project.py init ../my-study --agent generic --profile research
+python tools/project.py init ../my-study --agent generic --profile full --dry-run
+python tools/project.py init ../my-study --agent generic --profile full
 python tools/project.py check ../my-study
 ```
 
@@ -61,7 +61,7 @@ python tools/project.py check ../my-study
 报告实际产物与核验结果，不把缺失检查当作通过。
 ```
 
-后续**从完整发布仓库**运行 `python tools/project.py add ../my-study --profile writing figures`。省略 `--agent` 会沿用项目原适配方式；如希望一开始装齐18项技能，初始化时选择 `--profile full`。
+上面的命令将 18 项核心技能全部放入新项目，助手按阶段读取。如果只需研究阶段的技能，初始化时可选 `--profile research`，后续再从完整发布仓库运行 `python tools/project.py add ../my-study --profile writing figures`。
 
 [分组、已有项目保护及依赖说明](SETUP_CN.md) · [兼容边界与官方依据](docs/AGENT_COMPATIBILITY.md)。适配器提供文件入口，原生技能发现和实际工具调用取决于宿主。
 
@@ -92,6 +92,8 @@ python tools/project.py check ../my-study
 | 设计借鉴来源 | 借鉴的侧重 | 在本模板中的组织方式与区别 |
 |---|---|---|
 | [AI Scientist-v2](https://github.com/SakanaAI/AI-Scientist-v2) | 自主研究与实验迭代 | 把探索推进落实为有预算、停止条件与产物核验的阶段流程 |
+| [ScientistTwo](https://scientist-two.github.io/) | 小规模筛选候选，用消融结果改进方法 | 在开发数据上筛选昂贵候选，按预定的性能和成本要求决定保留、删除或替换部件 |
+| [meta-analysis-skill](https://github.com/O0000-code/meta-analysis-skill) | 人工校准文献提取字段，用统计脚本复算 Meta 分析 | 先用代表性论文找出容易误读的字段，再按字段复核；合并效应量可追溯到原文读数与脚本输出 |
 | [Agent Laboratory](https://github.com/SamuelSchmidgall/AgentLaboratory) | 文献—实验—报告的角色协作 | 交接携带问题、论断和运行 ID，主控核验后整合 |
 | [AI-Researcher](https://github.com/HKUDS/AI-Researcher) | 连接选题、研究执行与论文的端到端流程 | 用项目内记录接续全流程，保留工具替换和研究者决定 |
 | [AI Research Skills](https://github.com/Orchestra-Research/AI-Research-SKILLs) | 可复用科研技能与研究构思视角 | 围绕 Stage 0–6、Gate A–F 组织18项核心；问题质量参考保留来源 |

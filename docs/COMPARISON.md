@@ -24,6 +24,8 @@ The projects below informed this template's design. The influences concern resea
 | Design influence | Pattern considered | How this template organizes it |
 |---|---|---|
 | [AI Scientist-v2](https://github.com/SakanaAI/AI-Scientist-v2) | Autonomous research and experimental iteration | Stage-based progress with budgets, stop rules and checked artifacts |
+| [ScientistTwo, §§3.2–3.4](https://arxiv.org/html/2609.19644v1#S3.SS2) | Screen candidates on a subset and revise a method after ablation | Plan selection criteria in [05](05_experiment_plan.md), record which components to keep or change in [08](08_analysis.md), and update the adopted method in [04](04_methodology.md) |
+| [meta-analysis-skill](https://github.com/O0000-code/meta-analysis-skill/tree/115ccdf19d06714b31627beba607f0f174b28225) | Calibrate extraction against human readings and compute pooled results with statistical scripts | Define extraction and pooling in [05](05_experiment_plan.md), trace inputs, conversions and the rerun command in [06](06_result_tables.md), and interpret discrepancies and pooled estimates in [08](08_analysis.md) |
 | [Agent Laboratory](https://github.com/SamuelSchmidgall/AgentLaboratory) | Literature–experiment–report role collaboration | Handoffs carry question, claim and run IDs; the lead agent verifies integration |
 | [AI-Researcher](https://github.com/HKUDS/AI-Researcher) | Connecting ideas, research execution and manuscripts | Persistent project records across stages, with replaceable tools and researcher decisions |
 | [AI Research Skills](https://github.com/Orchestra-Research/AI-Research-SKILLs) | Reusable research skills and ideation lenses | 18 focused skills organized around Stage 0–6 and Gate A–F; question-quality references retain attribution |
@@ -44,8 +46,10 @@ Nature Skills' literature pipeline, K-Dense's review tools and this template can
 
 [showyourwork](https://github.com/showyourwork/showyourwork) makes computed outputs manuscript dependencies. [Quarto Manuscript Template](https://github.com/Morrison-Lab/qmt/blob/main/index.qmd) embeds a named analysis output in the article. These patterns inform the optional CSV-to-LaTeX binding and freshness check. [CheckList](https://github.com/marcotcr/checklist) demonstrates task-specific known-answer, invariance and directional tests. Records 05 and 08 adapt that design to checks with scientifically justified expectations. These tools are not runtime dependencies.
 
+For observational studies of policy or operational interventions, record 05 also links to the [AERS Python guide to empirical analysis](https://github.com/brycewang-stanford/Auto-Empirical-Research-Skills/tree/main/skills/00.1-Full-empirical-analysis-skill_Python) as an optional reference for choosing an econometric method suited to the estimand and available data.
+
 ## Sources and distribution scope
 
 Design influence follows the maintainer's development account; upstream capabilities are grounded in the linked project documentation, and implementation descriptions in this repository's current files and tools. Claims of specific code/text adaptation still require material-level attribution and licenses: see [NOTICE](../NOTICE.md). See [sources and distribution scope](ECOSYSTEM.md) for the actual bundled boundary.
 
-Several repositories contain a skill named Medical Imaging Review; the table identifies the reference used here. PaperOrchestra and Orchestra Research are different projects. These are design comparisons, not claims that other projects lack a capability or measured rankings of paper quality, acceptance rate, cost or speed. Primary project pages checked on 2026-10-06.
+Several repositories contain a skill named Medical Imaging Review; the table identifies the reference used here. PaperOrchestra and Orchestra Research are different projects. These are design comparisons, not claims that other projects lack a capability or measured rankings of paper quality, acceptance rate, cost or speed.

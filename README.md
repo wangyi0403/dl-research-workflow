@@ -35,8 +35,8 @@ A portable, evidence-driven research workspace for AI agents. Organize questions
 Download or clone this repository. Use Python 3.10+ and run these commands **from the distribution checkout**. The initializer uses only the standard library and creates a separate study outside this checkout.
 
 ```bash
-python tools/project.py init ../my-study --agent generic --profile research --dry-run
-python tools/project.py init ../my-study --agent generic --profile research
+python tools/project.py init ../my-study --agent generic --profile full --dry-run
+python tools/project.py init ../my-study --agent generic --profile full
 python tools/project.py check ../my-study
 ```
 
@@ -62,7 +62,7 @@ Propose and complete the next useful action within the agreed scope;
 report actual outputs and verification. Do not treat missing checks as passes.
 ```
 
-Later, run `python tools/project.py add ../my-study --profile writing figures` **from the complete distribution**. Omitting `--agent` preserves the project's existing adapter. Use `--profile full` at initialization if you want all 18 skills now.
+The commands above include all 18 core skills. The assistant reads the skills needed for the current stage. To start with research skills only, use `--profile research` at initialization. You can later add writing and figure skills by running `python tools/project.py add ../my-study --profile writing figures` from the distribution checkout.
 
 [Profiles, existing-project safety and dependencies](SETUP.md) · [Agent compatibility and official sources](docs/AGENT_COMPATIBILITY.md). The adapters supply files; live native discovery and tool use depend on the host. Detailed shared stage records are currently Chinese; the English workflow guide explains their purpose and IDs.
 
@@ -93,6 +93,8 @@ Developed through research practice, this template draws on design experience fr
 | Design influence | Pattern considered | How this template organizes it |
 |---|---|---|
 | [AI Scientist-v2](https://github.com/SakanaAI/AI-Scientist-v2) | Autonomous research and experimental iteration | Stage-based progress with budgets, stop rules and checked artifacts |
+| [ScientistTwo](https://scientist-two.github.io/) | Screen candidates on a subset and refine methods using ablations | Test costly candidates on development data, then use prespecified performance and cost criteria to keep, remove or replace components |
+| [meta-analysis-skill](https://github.com/O0000-code/meta-analysis-skill) | Calibrate extraction against human readings and compute pooled results with statistical scripts | Check error-prone fields on representative studies and trace a pooled estimate back to its source values and script output |
 | [Agent Laboratory](https://github.com/SamuelSchmidgall/AgentLaboratory) | Literature–experiment–report role collaboration | Handoffs carry question, claim and run IDs; the lead agent verifies integration |
 | [AI-Researcher](https://github.com/HKUDS/AI-Researcher) | Connecting ideas, research execution and manuscripts | Persistent project records across stages, with replaceable tools and researcher decisions |
 | [AI Research Skills](https://github.com/Orchestra-Research/AI-Research-SKILLs) | Reusable research skills and ideation lenses | 18 focused skills organized around Stage 0–6 and Gate A–F; question-quality references retain attribution |
