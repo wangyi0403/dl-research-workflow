@@ -13,6 +13,8 @@ Use traceable results and evidence to set each Claim ID's permissible wording. P
 4. For engineering research, judge task value under the stated conditions separately from any claimed mechanism, causal explanation or transfer. Require the corresponding discriminating evidence only when that stronger claim is made.
 5. Record the decision, supporting Evidence/Experiment IDs, applicable uncertainty and next action in `docs/08_analysis.md`; preserve failed and null results. Update the same Claim ID in `docs/03_idea_report.md`: promote → promoted, weaken → weakened, reject → rejected, collect-more-evidence → needs-evidence. Keep one current-status table, with 08 retaining the rationale.
 
+When an ablation changes a component decision, follow the ablation section of `docs/08_analysis.md`. Compare the candidate with the current version under the selection rules in 05. Reuse a decisive comparison, record whether to keep, remove or replace the component, and carry an adopted change back to 04.
+
 ## Decision rules
 
 - Each reported value needs a traceable source and analysis scope. For new runs, retain configuration, data version/split, seed treatment and outputs; historical results follow the independent audit in 06, and literature values point to the actual source passage or extraction.

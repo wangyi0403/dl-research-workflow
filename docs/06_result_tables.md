@@ -5,6 +5,8 @@
 | Table ID / Claim ID | 行列与指标（单位、方向） | 分析单位、汇总与不确定性（引用05） | 纳入/排除规则（引用05） | 输入数据与 Evidence / Experiment ID | 生成命令与输出路径 |
 |---|---|---|---|---|---|
 
+使用 AI 提取时，在已有提取记录中按 Evidence ID 留下人工参照、字段分歧及复核结果。用于 Meta 分析的每个输入值都要能定位到原文页码、表格、图或补充材料。换算值保留原始读数、单位和换算规则；原文未报告的值标为缺失。在上表链接核验后的输入版本、统计脚本、复算命令和输出。
+
 模板附带 `experiments/scripts/build_result_tables.py`。原始启动/终态记录完整的新运行先运行 `python experiments/scripts/build_result_tables.py --project . --strict --metric NAME --dry-run` 核验输入；把 NAME 换成预先指定的必需指标，多个指标重复传入 `--metric`。核验通过后去掉 `--dry-run` 生成 `results/tables/run_metrics.csv`。自定义 `--output` 也只能指向项目 `results/tables/` 下的 CSV，已登记运行的主结果及其他声明或冻结的产物均受保护，包括未入选本表的运行。历史结果按下方独立接续核验，综述提取表按05综合协议生成，不能把此运行表构建器当作全部来源的通用验收。
 
 批次表按 05 的预定纳入规则提前列明所需 Experiment ID，在命令中逐项添加 `--expect-run EXPERIMENT_ID`；例如 `--expect-run E-001 --expect-run E-002`。此选项只选择明确列出的运行，要求每项在台账中唯一且 COMPLETE，并通过指标与溯源校验；缺失、失败、未完成或与 `--claim-id` 冲突会阻止输出。预期集合从实验计划与台账的对应关系生成，不能从已完成或表现较好的运行反推；合规重跑的替代 ID 与排除依据记录在 07 后再更新集合。未传此选项时会明确提示未检查批次覆盖，即使严格溯源通过也不能宣称计划齐全。

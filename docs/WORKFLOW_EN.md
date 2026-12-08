@@ -40,12 +40,18 @@ Failing A routes back to evidence, scope or a different question.
 **1D: Method.** `research-refine` formalizes the problem, assumptions, notation,
 minimal mechanism, comparisons, limitations and resource needs in 04. Add a module
 only when it supports a claim or diagnostic purpose; established components alone
-do not establish scientific novelty.
+do not establish scientific novelty. If a claim relies on a new quantity, derive a case
+with a known null or invariant response and a contrasting case with a known response.
+Check both against the implementation through 05 and 08.
 
 **1E: Design.** `experiment-plan` maps claims to datasets, fair baselines, metrics,
 uncertainty, ablations, robustness and failure-first decisions. Prepare 05–07 before
 formal runs. Reproduction requires a reviewed contract; seeing a repository is not
 a successful reproduction.
+
+For expensive alternatives, 05 can specify a representative development subset, a strong
+baseline and a budget for screening after Gate B. Define when to scale up, stop,
+or defer judgment because the subset cannot test the claim.
 
 **Gate B:** Verify leakage-free splits, validation/model selection and final-test
 rules, meaningful baselines, declared metrics and inclusion rules, independent units,
@@ -74,6 +80,10 @@ for the same failure and phase unless additional attempts are approved.
 Record estimates, uncertainty, failures, contradictions, resource use and provenance
 in 08. `result-to-claim` assigns promote, weaken, reject or collect-more-evidence
 to the relevant claims. Group quantitative analyses by the correct independent unit.
+
+If an ablation warrants a component change, compare the candidate with the current
+version under the frozen selection rules. Reuse existing evidence or run the smallest
+decisive comparison within budget. Record the choice in 08 and the adopted method in 04.
 
 **Gate C:** Check the frozen protocol or disclosed deviations, statistical meanings,
 traceability, contradictions and evidence-calibrated conclusions. Protocol errors
