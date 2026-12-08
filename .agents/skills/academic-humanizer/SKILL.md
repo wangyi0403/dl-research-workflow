@@ -67,7 +67,7 @@ When the manuscript contains Chinese prose, read [the Chinese structural and dis
 - **Mathematical notation, equations, variable names**
 - **Citation markers** (`\cite{...}`)
 - **Figure/table references** (`\ref{...}`)
-- **Legitimate uncertainty**: preserve the meaning and strength of warranted "may", "suggest", "potentially", or "appears to"; duplicated wording may be compressed without changing uncertainty
+- **Legitimate uncertainty.** Identify what the qualifier modifies, including inside a noun phrase. Records may exist while their suitability as a data source is still open. Keep a candidate source, explanation or use explicitly tentative after editing. Merge repeated qualifiers only when the same uncertainty still applies to the same claim.
 - **LaTeX commands and environments**
 - **Numbers, results, data values** — never change a number
 - **Section titles** (`\section{...}`)
@@ -85,7 +85,7 @@ For every empirical claim in the manuscript:
    - "prove" is appropriate only for a valid formal proof or a context with an explicitly justified proof standard
    - "demonstrate" / "show" require direct, reproducible support under the stated design; statistical significance alone is neither necessary nor sufficient in every study
    - "indicate" / "suggest" fit partial, indirect, uncertain, or exploratory evidence
-   - "may" / "might" fit hypotheses, bounded possibilities, or uncertainty when the sentence states the relevant conditions
+   - "may" and "might" can express an unresolved possibility. Preserve what is uncertain and any conditions the source supplies.
 
 3. **Marking**:
    - 🟠 Orange: claim has some evidence but verb is too strong → soften
