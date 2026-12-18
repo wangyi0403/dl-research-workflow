@@ -4,24 +4,18 @@
 
 [English](README.md) | [简体中文](README_CN.md)
 
-[Quick start](#start-here) · [Workflow](docs/WORKFLOW_EN.md) · [Design comparison](docs/COMPARISON.md)
+[Quick start](#start-here) · [Figure palettes](#one-palette-per-paper) · [Workflow](docs/WORKFLOW_EN.md) · [Design comparison](docs/COMPARISON.md)
 
-![Version](https://img.shields.io/badge/version-4.3.0-2563eb)
+![Version](https://img.shields.io/badge/version-4.3.1-2563eb)
 ![Core skills](https://img.shields.io/badge/core_skills-18-16a34a)
 ![Agent interfaces](https://img.shields.io/badge/agents-Codex_%7C_Claude_Code_%7C_generic-7c3aed)
 ![License](https://img.shields.io/badge/license-MIT-475569)
 
-A portable, evidence-driven research workspace for AI agents. Organize questions, methods, experiments, results, figures and manuscripts in one project, with human scientific judgment at the decisions that matter.
+Trace a claim in a manuscript back to the figure, results, recorded runs and inputs that support it. Researchers decide the question, interpret the evidence and approve submission. Assistants carry out the checks needed at each stage.
 
-**18 focused skills · Stage 0–6 · Gate A–F · traceable experiments · bilingual guides**
+![Seven research stages and six scientific checks, from initial scope to the local submission package](resources/workflow-en.png)
 
-![Research workflow](resources/workflow-en.png)
-
-*Overview illustration; checkpoint placement and conditional paths follow the [workflow guide](docs/WORKFLOW_EN.md).*
-
-**Reproducible manuscript numbers.** Bind a repeated LaTeX value to a uniquely selected CSV cell. A changed source table triggers a Gate F finding until the bound output is regenerated. The review workspace reads the number in its original sentence, including in split TeX manuscripts. [Worked example and commands](docs/WORKFLOW_EN.md#bound-manuscript-values)
-
-**Figures and revisions.** Check plot data before and after restyling, measure labels at column width, and trace stale outputs to their inputs. Compare compiled drafts, follow PDF comments and verify response excerpts. [Figure and revision checks](docs/WORKFLOW_EN.md#figure-and-revision-checks)
+**When results change, find what needs updating.** [Bind manuscript values](docs/WORKFLOW_EN.md#bound-manuscript-values) to verified CSV cells and track the figures and compiled papers that depend on them. During review, [compare rendered drafts, locate PDF annotations and check reply excerpts](docs/WORKFLOW_EN.md#figure-and-revision-checks).
 
 ## Why use it?
 
@@ -87,6 +81,22 @@ The full numbered record filenames are listed in [the document index](docs/READM
 ![Evidence traceability: question, claim, run, results and manuscript](resources/evidence-chain-en.png)
 
 The IDs shown are illustrative. Actual claims must resolve to the project’s recorded runs and artifacts; a link alone does not establish scientific validity.
+
+## One palette per paper
+
+Choose once using the main chart type and the largest number of series compared together. Each example below uses synthetic data and a different manuscript ID.
+
+![Two curves use Xiaomi, three bar groups use Google, and five curves use Microsoft](resources/palette-demo.png)
+
+For line and categorical scatter plots, the defaults are Xiaomi for 1–2 series, Google for 3–4 and Microsoft for 5 or more. Bars, boxes and categorical diagrams use Google for up to 3 groups and Microsoft for 4 or more. Prefer small multiples above 6 groups. Keep continuous scales, approved author colors and venue requirements.
+
+Run this from a study with the figures profile, or ask your assistant to plan the palette with record 09.
+
+```bash
+python .agents/skills/scientific-figure-making/scripts/paper_palette.py --paper main --kind line --max-series 3 Model Baseline Control
+```
+
+This saves the mapping in `resources/palette-main.json`. Use `--preview` to inspect it without writing. Plot by series ID to retain colors across subsets, reordered legends and different chart types. Use a separate `--paper` ID for each manuscript. Existing files stay unchanged. See the [plotting example](docs/WORKFLOW_EN.md#figure-and-revision-checks).
 
 ## How this differs from other research-agent projects
 

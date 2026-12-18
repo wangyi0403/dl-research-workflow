@@ -59,6 +59,9 @@ def prepare(target, operation, profiles, explicit, agent, dry_run):
             include(ROOT / relative, relative)
         for folder in ("docs", "resources", "experiments", "tools", "licenses"):
             for source in files_under(ROOT / folder):
+                # A study's assignments belong to its manuscript, never to a new project.
+                if folder == "resources" and re.fullmatch(r"palette-.*\.(?:json|lock)", source.name):
+                    continue
                 include(source, source.relative_to(ROOT))
         for relative in FOLDERS:
             if relative in {"data", "results/figures"}:

@@ -11,7 +11,7 @@ For unsettled key figures compare layouts under the same constraints. See `docs/
 
 ## Principles
 
-- Choose colors, typography, and encodings from the project style and target venue; do not impose universal role colors or a universal font family.
+- Honor the project and venue. Reuse the manuscript palette for named methods, conditions and categories. For new work, follow the figure standard in 09 and `docs/FIGURE_STANDARD.md`. When available, plan colors with the sibling scientific-figure-making skill before composing panels. Keep continuous scientific color scales.
 - Preserve consistent terminology, visual hierarchy, line weights, and accessible redundant encodings across the manuscript.
 - Choose editable vector diagrams when precise structure or future editing matters. For non-data concept, method or workflow figures, honor an explicit user preference for built-in image generation; verify every label and relationship against the figure contract. Generated pixels are not an editable vector source.
 - Every figure must identify its Claim/Chain ID, narrative role, source material, and limits of interpretation.

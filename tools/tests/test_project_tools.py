@@ -18,6 +18,25 @@ class DeploymentTests(unittest.TestCase):
     def command(self, *args):
         return subprocess.run([sys.executable, "-B", str(TOOL), *map(str, args)], capture_output=True, text=True, encoding="utf-8")
 
+    def test_palette_files_are_study_local(self):
+        import importlib.util
+        from unittest.mock import patch
+        spec = importlib.util.spec_from_file_location("portable_project", TOOL)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        files = module.files_under
+
+        def with_mapping(folder):
+            paths = files(folder)
+            if folder == ROOT / "resources":
+                paths.extend(folder / name for name in ("palette-main.json", "palette-main.lock"))
+            return paths
+
+        with patch.object(module, "files_under", side_effect=with_mapping):
+            module.prepare(self.target, "init", ["figures"], [], "generic", False)
+        self.assertFalse(list((self.target / "resources").glob("palette-main.*")))
+        self.assertTrue((self.target / "resources/palette-demo.png").is_file())
+
     def test_dry_run_creates_nothing(self):
         result = self.command("init", self.target, "--profile", "research", "--dry-run")
         self.assertEqual(result.returncode, 0, result.stderr)

@@ -79,19 +79,37 @@ python .agents/skills/scientific-figure-making/scripts/preview_figure.py --label
 
 在绘图脚本仍持有 Matplotlib Figure 时调用 `visual_qa.audit_layout(fig)` 检查缺字、越界与刻度重叠。`visual_qa.py <file> --preview ...` 仅渲染文件预览，不执行 Figure 布局审计。最后查看预览和稿件中的实际尺寸，对照源数据确认结论；在 `docs/10_figure_report.md` 记录文件审计、视觉检查、未完成项及适用例外。
 
-### 只改样式、重复出图与拼版
+### 同稿系列配色
 
-在项目绘图进程中从本技能的 `scripts/` 导入 `plot_guard`。使用同一版数据，先保存改前检查结果，再比改后对象。已用项目绘图配置管理样式时保留该入口。
+从项目根目录按 09 的图表计划首次登记。下例为同一稿件中最多并列 3 个系列的折线图。只看建议加 `--preview`，不写文件。
+
+```bash
+python .agents/skills/scientific-figure-making/scripts/paper_palette.py --paper main --kind line --max-series 3 model baseline control
+```
+
+在绘图脚本中，从本技能的 `scripts/` 导入。以下示例绘制同稿中只含两个系列的另一张图，x、values 和 ax 来自实际绘图代码。
 
 ```python
-import json
-from pathlib import Path
-from plot_guard import inspect_plot, panel_mm, style_series
+from paper_palette import paper_palette
+
+names = ["control", "model"]
+styles = paper_palette(names, paper="main", kind="line")["styles"]
+for key in names:
+    ax.plot(x, values[key], label=key, **styles[key])
+ax.legend()
+```
+
+`line`、`scatter`、`bar` 分别返回对应绘图参数，`box` 用于已启用填充的箱体，`diagram` 返回节点颜色。首次可用 `approved={"model": "#3957B6"}` 登记已有颜色，或按要求用 `--preset` 指定三套之一。多稿项目分配不同 paper ID。已有映射优先，与本稿冲突时停止改色，核对作者要求后统一调整并复核整套图。并行出图前先登记完整系列，避免并发更新。超过 6 组查看分面提示。
+
+### 只改样式、重复出图与拼版
+
+```python
+from paper_palette import paper_palette
+from plot_guard import inspect_plot, style_series
 
 before, coverage = inspect_plot(fig)
-profile = json.loads(Path("resources/author-figure-style.json").read_text(encoding="utf-8-sig"))
-colors = profile["palette_presets"]["Google"]
-unused = style_series(fig, {"Model A": {"color": colors["blue"]}})
+styles = paper_palette(["model"], paper="main")["styles"]
+unused = style_series(fig, {"model": {"color": styles["model"]["color"]}})
 for ax in fig.axes:
     if ax.get_legend() is not None:
         ax.legend()
@@ -99,7 +117,7 @@ after, findings = inspect_plot(fig, before)
 print(coverage, unused, findings)
 ```
 
-实际使用时在创建图例前套用样式，再按原参数生成图例。按显式系列名复用颜色，可从项目 `resources/author-figure-style.json` 的 `semantic_palette` 取值并补色号前缀。可选的 Google、Microsoft、Xiaomi 配色在 `palette_presets`，已经带有 # 前缀。多次运行可在项目 tmp 中用 JSON 暂存 before。核对数据、误差线、散点、柱、热图及坐标范围。标记大小也可能编码数据。FAIL 时先解释或修复差异，WARN 查图例、色条、基线和跨面板配色，UNKNOWN 回到源数据与实际画面。自定义图元、共享图例、双轴归属和统计含义另核。数据更新后重新建立基准。
+实际使用时在创建图例前套用样式，再按原参数生成图例。多次运行可在项目 tmp 中用 JSON 暂存 before。核对数据、误差线、散点、柱、热图及坐标范围。标记大小也可能编码数据。FAIL 时先解释或修复差异，WARN 查图例、色条、基线和跨面板配色，UNKNOWN 回到源数据与实际画面。自定义图元、共享图例、双轴归属和统计含义另核。数据更新后重新建立基准。
 
 规则拼版用 `panel_mm(fig, 170, rows=[[0,1]], gap_mm=2, labels=["(a)","(b)"])` 返回毫米边界和提示。编号从 0 开始，按图中轴的创建顺序，行检查上下边，列用 `columns` 检查左右边。以完整画布等比放置为前提。紧裁、PPT 拼版和最终 PDF 另按实际边界核对。
 

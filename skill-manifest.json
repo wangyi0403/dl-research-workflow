@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "template": "research-deep-learning-project",
-  "template_version": "4.3.0",
+  "template_version": "4.3.1",
   "install_policy": "core-on-initialize",
   "literature_root": "literature",
   "figure_root": "results/figures",

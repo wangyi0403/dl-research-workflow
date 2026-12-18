@@ -38,5 +38,5 @@
     1.5,
     2.0
   ],
-  "usage": "Use these parameters directly as an adjustable style profile. Keep terminology, palette roles, typography and geometry consistent across related figures. Choose canvas proportions for the actual content and scale text and lines for final manuscript display. Scientific objects and relationships come from the current study."
+  "usage": "Use paper_palette.py to assign categorical colors per manuscript from these presets, respecting approved styles and scientific scales. Keep terminology, palette roles, typography and geometry consistent across related figures. Choose canvas proportions for the actual content and scale text and lines for final manuscript display. Scientific objects and relationships come from the current study."
 }

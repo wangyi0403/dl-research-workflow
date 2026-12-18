@@ -39,7 +39,18 @@
 
 同时检查画布与对象外接范围；图形可能超出画布并按对象范围导出。原稿保持只读，以完整导出或适当边界的检查副本核对造型。导出后逐条检查实际箭头，必要时改为可编辑有向路径并复核语义。渲染器故障可使用已有本地入口，不修改托管依赖。
 
-未定配色时，可从 `resources/author-figure-style.json` 的 `palette_presets` 选 Google、Microsoft 或 Xiaomi。按系列名固定映射，辅以线型、标记或标签，按实际尺寸检查灰度下的可读性。优先保留已确认的项目配色。
+## 同稿配色
+
+新稿默认优先使用 Google、Microsoft、Xiaomi 三套[预设](../resources/author-figure-style.json)。按 09 的主图类型和单图最多同时比较的系列数选一次。已有作者确认的颜色、期刊要求及科学语义优先。
+
+| 主图 | Xiaomi | Google | Microsoft |
+|---|---|---|---|
+| 折线、分类散点 | 1–2 组 | 3–4 组 | 5 组起 |
+| 柱状、箱线、分类示意图 | — | 1–3 组 | 4 组起 |
+
+由主控先运行 scientific-figure-making 的 `scripts/paper_palette.py`，用同一稿件 ID 按 09 顺序登记系列。映射保存在 `resources/palette-<稿件ID>.json`，单稿默认 main。所有图、拼版和补充材料按系列 ID 取色，跨语言保留 ID，显示文字可变。新增系列追加分配，不因顺序、图型或数量变化重选。沿用项目已有等效映射时直接复用。图源登记依赖时引用实际用到的样式输入。
+
+超过 6 组优先分面或直接标注，使用线型、形状、纹理等冗余编码。按最终尺寸检查浅色及灰度可读性。连续量、以零为中心的偏差、真实图像和有固定含义的颜色保留科学色阶，类别标注仍跟随本稿。详细调用见 scientific-figure-making 的 `references/publication_checklist.md`。
 
 ## 按需查找构图参考
 

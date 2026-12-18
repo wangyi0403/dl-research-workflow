@@ -41,7 +41,7 @@ When a reference figure is supplied for style transfer, use the optional
 from data within this workflow. Its visual review does not replace the data,
 scale and uncertainty checks below.
 
-Check the target venue's current dimensions, font, line-art, color, and export requirements. Preserve an established accessible project style when present. Otherwise choose a restrained, colorblind-aware palette with redundant encodings such as markers, line styles, hatching, or direct labels.
+Check the target venue's current dimensions, font, line-art, color, and export requirements. Preserve an established accessible project style when present. For new categorical plots, run `scripts/paper_palette.py` once for the manuscript's main chart type and maximum concurrent series from 09. Reuse its named assignments in every plot, even with fewer series, a different chart type or a translated legend. Pair colors with markers, line styles, hatching or direct labels. See `docs/FIGURE_STANDARD.md` and the publication checklist. Retain quantitative color scales for continuous fields.
 
 Do not impose universal colors for “proposed,” “baseline,” or “improvement.” Semantic mappings must fit the figure and remain consistent within the manuscript.
 

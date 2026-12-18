@@ -109,7 +109,17 @@ Critical unknown scientific evidence or failed figure validity cannot use this r
 
 ### Figure and revision checks
 
-For a key figure with no settled design, compare two or three layouts using the same evidence. Record the choice in 10. Use editable sources for diagrams and reproducible code for data plots. For style changes compare Matplotlib data snapshots with `plot_guard.py`. Choose consistent series colors, using the optional Google, Microsoft or Xiaomi sets in [the style profile](../resources/author-figure-style.json) where appropriate.
+For a key figure with no settled design, compare two or three layouts using the same evidence. Record the choice in 10. Use editable sources for diagrams and reproducible code for data plots. For style changes compare Matplotlib data snapshots with `plot_guard.py`. For a new manuscript use [the palette selector](../README.md#one-palette-per-paper) to assign colors from [the project presets](../resources/author-figure-style.json). Use the same identifiers for later figures and translated legends. Add the installed figure skill’s scripts directory to the plotting code's import path, then plot your own x and y data with the saved styles.
+
+```python
+from paper_palette import paper_palette
+
+series = ["Control", "Model"]
+styles = paper_palette(series, paper="main", kind="line")["styles"]
+for key in series:
+    ax.plot(x, values[key], label=key, **styles[key])
+ax.legend()
+```
 
 Use the following examples from a project root with the corresponding profiles installed. Supply actual filenames, labels and placement widths. File checks require the relevant Python packages in the figure skill requirements, including pypdf and PyMuPDF for PDF checks. Page previews also need latexmk, a recent LaTeX distribution and Pillow.
 

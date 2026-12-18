@@ -24,6 +24,9 @@ jobs:
         run: python tools/project.py check .
       - name: Validate protected setup and agent adapters
         run: python -B -m unittest discover -s tools/tests -p "test_*.py"
+      - name: Verify stable manuscript palettes
+        run: python -B -m unittest discover -s .agents/skills/scientific-figure-making/tests -p "test_paper_palette.py"
+
       - name: Validate result table contracts
         run: python -B -m unittest discover -s experiments/tests -p "test_*.py"
       - name: Validate recorded runner

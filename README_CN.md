@@ -4,24 +4,18 @@
 
 [English](README.md) | [简体中文](README_CN.md)
 
-[快速开始](#快速开始) · [完整流程](docs/WORKFLOW.md) · [设计对比](docs/COMPARISON_CN.md)
+[快速开始](#快速开始) · [科研配色](#同一篇论文系列颜色保持一致) · [完整流程](docs/WORKFLOW.md) · [设计对比](docs/COMPARISON_CN.md)
 
-![版本](https://img.shields.io/badge/version-4.3.0-2563eb)
+![版本](https://img.shields.io/badge/version-4.3.1-2563eb)
 ![核心技能](https://img.shields.io/badge/core_skills-18-16a34a)
 ![Agent入口](https://img.shields.io/badge/agents-Codex_%7C_Claude_Code_%7C_generic-7c3aed)
 ![许可](https://img.shields.io/badge/license-MIT-475569)
 
-把文献、研究问题、方法、实验、结果、图表与稿件放进同一个项目，让 AI 助手承担可核对的工作，让研究者在关键科学判断上保持主导。
+把一次实验的输入、运行记录、结果和图表连到稿件中的具体论断。研究者决定研究问题、核实证据解释并确认投稿，助手按需执行各阶段的检查。
 
-**18个核心技能 · Stage 0–6 · Gate A–F · 可追溯实验 · 中英文指南**
+![从研究范围到本地投稿包的七个阶段，标明六个科学检查点](resources/workflow-cn.png)
 
-![科研工作流](resources/workflow-cn.png)
-
-*本图为流程概览；检查点位置与条件路径以[工作流规则](docs/WORKFLOW.md)为准。*
-
-**稿件数值可随结果表核验。** 把摘要和正文重复使用的数字绑定到最终 CSV 的一个单元格。表格改变后，Gate F 能报告旧值；分文件审稿也能在原句中读到实际数字。[绑定示例与命令](docs/06_result_tables.md#从结果表引用稿件数值)
-
-**图表与返修。** 改样式时核对数据，按实际栏宽检查字号，源表变更时追踪旧图。编译后可对比稿件、定位批注和复核回复摘录。参见[绘图规范](docs/FIGURE_STANDARD.md)与[返修核对](docs/11_pre_submission_audit.md)。
+**结果改变后，先定位受影响的内容。** [数值绑定](docs/06_result_tables.md#从结果表引用稿件数值)可以检查摘要、正文和图注引用的 CSV 单元格。图表依赖检查可以找出需要重绘的图和待重新编译的稿件。返修时可[比对排版前后差异、定位批注和核对回复摘录](docs/11_pre_submission_audit.md)。
 
 ## 这套模板解决什么问题？
 
@@ -86,6 +80,22 @@ python tools/project.py check ../my-study
 ![研究问题、论断、运行、结果与稿件之间的证据链](resources/evidence-chain-cn.png)
 
 图中 ID 为结构示例。实际论断必须关联本项目真实运行和产物；建立链接本身不代表科学结论成立。
+
+## 同一篇论文，系列颜色保持一致
+
+新稿优先根据主要图型和单图最多并列的系列数选一套配色。图中三个例子使用不同的稿件 ID 和合成数据。
+
+![两条曲线选 Xiaomi，三组柱形选 Google，五条曲线选 Microsoft](resources/palette-demo.png)
+
+折线或分类散点图按 1–2、3–4、5 组以上分别选 Xiaomi、Google、Microsoft。柱状图、箱线图和分类示意图在 3 组以内选 Google，4 组起选 Microsoft。超过 6 组优先分面，连续数值保留合适的科学色阶。作者已确认的颜色和期刊要求优先。
+
+从安装了绘图技能的项目根目录运行，或让助手按 [09 图表计划](docs/09_paper_plan.md) 执行。
+
+```bash
+python .agents/skills/scientific-figure-making/scripts/paper_palette.py --paper main --kind line --max-series 3 Model Baseline Control
+```
+
+这条命令把系列映射写入 `resources/palette-main.json`，加 `--preview` 可只看建议。后续按 ID 取色，即使图例换序、只画部分系列或改为柱状图，原来的颜色也不变。多篇论文使用不同的 `--paper`。绘图代码需读取映射，已有图稿保持原样。详见[绘图规范](docs/FIGURE_STANDARD.md#同稿配色)。
 
 ## 与已有项目有什么区别？
 

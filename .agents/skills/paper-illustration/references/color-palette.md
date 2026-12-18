@@ -98,7 +98,7 @@ Before finalizing, convert every figure to grayscale. If any information is lost
 
 ## Brand Palettes (3 Sets)
 
-The machine-readable presets are in `resources/author-figure-style.json` under `palette_presets`. These are optional examples. Preserve project conventions and pair colors with markers or labels.
+The machine-readable presets are in `resources/author-figure-style.json` under `palette_presets`. Choose one set per paper with `paper_palette.py` when no approved mapping exists. Preserve project conventions and pair colors with markers or labels.
 
 ### Microsoft
 | Color and hex code | Example use |
