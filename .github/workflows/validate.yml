@@ -13,6 +13,8 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
+    env:
+      PYTHONUTF8: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -27,6 +29,8 @@ jobs:
       - name: Validate recorded runner
         run: python -B -m unittest discover -s .agents/skills/experiment-runner/tests -p "test_*.py"
       - name: Validate paper library isolation
+        env:
+          AGENTHUB_TEST_ROOT: ${{ runner.temp }}
         run: python -B -m unittest discover -s .agents/skills/research-ideation/tests -p "test_*.py"
       - name: Validate manuscript audit runtime
         run: python -B -m unittest discover -s .agents/skills/paper-audit/evals -p "test_*.py"
