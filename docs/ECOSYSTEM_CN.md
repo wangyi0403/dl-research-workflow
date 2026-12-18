@@ -24,6 +24,7 @@
 | [luwill / medical-imaging-review](https://github.com/luwill/research-skills/tree/main/medical-imaging-review) | 医学影像文献综述 | 设计借鉴；其他仓库也有同名技能，使用前核对具体来源。 |
 | [PaperOrchestra / literature-review-agent](https://github.com/Ar9av/PaperOrchestra/tree/main/skills/literature-review-agent) | Agent 相关工作与文献流程 | 设计借鉴；与上方 Orchestra Research 是不同项目。 |
 | [Research Superpower](https://github.com/kthorn/research-superpower) | 文献检索、筛选、引文遍历与综合 | 设计借鉴；未捆绑完整上游套件。 |
+| [Best-Paper-Writing-Skill](https://github.com/gulucaptain/Best-Paper-Writing-Skill)、[PaperDraw](https://github.com/xzx34/PaperDraw)、[Papilot](https://github.com/PapilotAI/papilot)、[paper-ai-detector](https://github.com/chengqing198-lang/paper-ai-detector)、[Tavotto](https://github.com/Tavotto/Tavotto) | 写作、绘图与修订 | 仅参考工作方法。上游工具、模型与范文库不随包提供。具体对应见[设计对比](COMPARISON_CN.md)。 |
 
 K-Dense 来源可对照其历史 [literature-review 文件](https://github.com/K-Dense-AI/scientific-agent-skills/blob/0936740e52033a6256085be5fc81e5e56d606110/skills/literature-review/SKILL.md) 和 [scientific-visualization 文件](https://github.com/K-Dense-AI/scientific-agent-skills/blob/878519452f5adacbe6ec89964dd8288c968dbb7f/skills/scientific-visualization/SKILL.md)。自用目录不是本仓库额外提供的下载包或安装服务；设计参考与单次任务的工具调用分别判断。核心 `scientific-figure-making` 与选配 `scientific-visualization` 也是不同技能，不能混称。
 

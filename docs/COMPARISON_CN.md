@@ -31,6 +31,11 @@
 | [Nature Skills](https://github.com/Yuan1z0825/nature-skills) | 结构化文献处理、学术表达与科研绘图流程 | 把文献、论断、图表和稿件接入统一阶段记录与核验规则 |
 | [Academic Research Skills](https://github.com/Imbad0202/academic-research-skills) | 研究—写作—审阅—修订的闭环 | 审阅结论绑定稿件版本，修复后重验受影响的 Gate |
 | [PaperOrchestra](https://github.com/Ar9av/PaperOrchestra) | 技能驱动的论文流水线与质量评估 | 按具体风险选择审阅视角，以实际证据和修订闭环验收 |
+| [Best-Paper-Writing-Skill](https://github.com/gulucaptain/Best-Paper-Writing-Skill) | 按论证任务选择范例 | 在 09 记录要借鉴的推理步骤与前提，用本研究的证据决定措辞 [09](09_paper_plan.md) · [paper-write](../.agents/skills/paper-write/references/paragraph-flow.md) |
+| [PaperDraw](https://github.com/xzx34/PaperDraw) | 构图、校对与入稿 | 用相同科学内容比较构图，在论文实际栏宽下复核 [10](10_figure_report.md) · [FIGURE_STANDARD](FIGURE_STANDARD.md) |
+| [Papilot](https://github.com/PapilotAI/papilot) | 从排版页定位修订 | 把问题关联到原稿位置，修改后复核成稿与回复 [11](11_pre_submission_audit.md) · [paper-audit](../.agents/skills/paper-audit/references/AUDIT_GUIDE.md) |
+| [paper-ai-detector](https://github.com/chengqing198-lang/paper-ai-detector) | 定位段落风格变化 | 将语气突变的段落交给作者复核，不凭评分判断作者身份 [11](11_pre_submission_audit.md) · [academic-humanizer](../.agents/skills/academic-humanizer/SKILL.md) |
+| [Tavotto](https://github.com/Tavotto/Tavotto) | 多面板排版与局部编辑 | 按最终尺寸检查面板和图例，单独核对样式调整前后的数据与坐标范围 [10](10_figure_report.md) · [FIGURE_STANDARD](FIGURE_STANDARD.md) |
 | [Research Literature Review](https://github.com/huangwb8/ChineseResearchLaTeX/tree/main/skills/research-literature-review) | 全流程文献综合与相关工作组织 | 文献综合进入问题和证据图，保持引用核验与正文论断一致 |
 | [AIPOCH Systematic Review](https://github.com/aipoch/medical-research-skills) | 检索、筛选与证据质量评价的规范化 | 按研究类型明确纳入规则与证据强度；通用流程不等同医学系统综述认证 |
 | [Medical Imaging Review](https://github.com/luwill/research-skills/tree/main/medical-imaging-review) | 面向具体领域的问题、方法与文献组织 | 以数据审计和领域评价协议承接专项知识，保护比较公平性 |

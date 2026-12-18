@@ -113,6 +113,11 @@ python .agents/skills/scientific-figure-making/scripts/paper_palette.py --paper 
 | [Nature Skills](https://github.com/Yuan1z0825/nature-skills) | 结构化文献处理、学术表达与科研绘图流程 | 把文献、论断、图表和稿件接入统一阶段记录与核验规则 |
 | [Academic Research Skills](https://github.com/Imbad0202/academic-research-skills) | 研究—写作—审阅—修订的闭环 | 审阅结论绑定稿件版本，修复后重验受影响的 Gate |
 | [PaperOrchestra](https://github.com/Ar9av/PaperOrchestra) | 技能驱动的论文流水线与质量评估 | 按具体风险选择审阅视角，以实际证据和修订闭环验收 |
+| [Best-Paper-Writing-Skill](https://github.com/gulucaptain/Best-Paper-Writing-Skill) | 按论证任务选择范例 | 在 09 记录要借鉴的推理步骤与前提，用本研究的证据决定措辞 |
+| [PaperDraw](https://github.com/xzx34/PaperDraw) | 构图、校对与入稿 | 用相同科学内容比较构图，在论文实际栏宽下复核 |
+| [Papilot](https://github.com/PapilotAI/papilot) | 从排版页定位修订 | 把问题关联到原稿位置，修改后复核成稿与回复 |
+| [paper-ai-detector](https://github.com/chengqing198-lang/paper-ai-detector) | 定位段落风格变化 | 将语气突变的段落交给作者复核，不凭评分判断作者身份 |
+| [Tavotto](https://github.com/Tavotto/Tavotto) | 多面板排版与局部编辑 | 按最终尺寸检查面板和图例，单独核对样式调整前后的数据与坐标范围 |
 
 文献工作流还借鉴了 Research Literature Review、AIPOCH Systematic Review、Medical Imaging Review 和 Research Superpower。逐项对应见[完整设计对比](docs/COMPARISON_CN.md)。
 

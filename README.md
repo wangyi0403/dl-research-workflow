@@ -114,6 +114,11 @@ Developed through research practice, this template draws on design experience fr
 | [Nature Skills](https://github.com/Yuan1z0825/nature-skills) | Structured literature processing, academic expression and figure workflows | Literature, claims, figures and manuscripts connect through shared stage records and checks |
 | [Academic Research Skills](https://github.com/Imbad0202/academic-research-skills) | Research–writing–review–revision loops | Review findings bind to manuscript versions; repairs recheck affected gates |
 | [PaperOrchestra](https://github.com/Ar9av/PaperOrchestra) | Skill-based paper pipelines and quality assessment | Review perspectives follow the actual risk, with evidence and completed repairs as acceptance criteria |
+| [Best-Paper-Writing-Skill](https://github.com/gulucaptain/Best-Paper-Writing-Skill) | Exemplars matched to the purpose of a passage | The paper plan records how an example builds its argument and which assumptions the current evidence supports. |
+| [PaperDraw](https://github.com/xzx34/PaperDraw) | Figure planning and proofing | Compare layouts with the scientific content held fixed and inspect the result at manuscript column width. |
+| [Papilot](https://github.com/PapilotAI/papilot) | Revisions anchored to the rendered page | Trace comments to source locations and verify the revision against the rendered paper and response. |
+| [paper-ai-detector](https://github.com/chengqing198-lang/paper-ai-detector) | Local changes in writing style | Use a shift in voice to guide rereading. Authorship is never inferred from a score. |
+| [Tavotto](https://github.com/Tavotto/Tavotto) | Multi-panel layouts and local edits | Inspect panels at print size and verify that styling preserves data and axis limits. |
 
 Literature-workflow influences also include Research Literature Review, AIPOCH Systematic Review, Medical Imaging Review and Research Superpower. See the [full design comparison](docs/COMPARISON.md) for each mapping.
 
