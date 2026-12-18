@@ -180,12 +180,12 @@ def replies(pdf, response, notes, old=None):
                 else:
                     row = rows[0]
                     path = Path(row.get("result_path") or "").resolve()
-                    if (not path.is_relative_to(Path.cwd()) or not path.is_file() or
+                    if (not path.is_relative_to(Path.cwd().resolve()) or not path.is_file() or
                             hashlib.sha256(path.read_bytes()).hexdigest() != row.get("result_sha256")):
                         flags.append(f"unverified run result: {run}")
             if line.startswith("Evidence:"):
-                path = (Path.cwd() / line.partition(":")[2].strip()).resolve()
-                if not path.is_relative_to(Path.cwd()) or not path.is_file() or not path.stat().st_size:
+                path = (Path.cwd().resolve() / line.partition(":")[2].strip()).resolve()
+                if not path.is_relative_to(Path.cwd().resolve()) or not path.is_file() or not path.stat().st_size:
                     flags.append("missing evidence file")
         checks[key] = {"excerpt_pages": found, "review": flags}
     return checks
@@ -203,7 +203,7 @@ def workspace():
             n for n in names if (Path(folder) / n).is_symlink()
             or getattr(os.path, "isjunction", lambda _: False)(Path(folder) / n)}
 
-    root = Path.cwd()
+    root = Path.cwd().resolve()
     if not (root / "paper").is_dir() or not (root / "tmp").resolve().is_relative_to(root):
         raise ValueError("Expected a local project with paper/ and local tmp/")
     (root / "tmp").mkdir(exist_ok=True)
@@ -263,11 +263,11 @@ def anchors(pdf, annotated=None, target=None):
         options = []
         for file, line in re.findall(r"^Input:(.+)\nLine:(\d+)", text, re.M):
             source = Path(file).resolve()
-            if not source.is_relative_to(Path.cwd()) or not source.is_file() or source.suffix != ".tex":
+            if not source.is_relative_to(Path.cwd().resolve()) or not source.is_file() or source.suffix != ".tex":
                 continue
             result = sync(["view", "-i", f"{line}:1:{source}", "-o", str(path)])
             pages = sorted({int(p) for p in re.findall(r"^Page:(\d+)", result, re.M)})
-            options.append({"file": str(source.relative_to(Path.cwd())), "line": int(line), "pages": pages})
+            options.append({"file": str(source.relative_to(Path.cwd().resolve())), "line": int(line), "pages": pages})
         return options
 
     results = []

@@ -32,6 +32,15 @@ class RevisionTests(unittest.TestCase):
         self.assertEqual(len(revision.language(copy)["character_candidates"]), 2)
         self.assertFalse(any(revision.language(original).values()))
 
+    def test_equivalent_project_root_spelling(self):
+        from unittest.mock import patch
+        root = Path.cwd().resolve()
+        alias = root / "paper" / ".."
+        with patch.object(Path, "cwd", return_value=alias):
+            copy = Path(revision.workspace()["copy"])
+        self.assertTrue(copy.resolve().is_relative_to(root / "tmp"))
+        self.assertTrue((copy / "paper").is_dir())
+
     def test_changed_citation_context(self):
         for name, value in (("v1", 3), ("v2", 4)):
             d = Path(name)

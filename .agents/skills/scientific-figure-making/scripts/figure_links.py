@@ -10,7 +10,7 @@ INDEX = Path("results/figures/figure-links.json")
 
 
 def local(name):
-    root = Path.cwd()
+    root = Path.cwd().resolve()
     path = (root / name).resolve()
     return path.relative_to(root).as_posix()
 
@@ -66,7 +66,7 @@ def check(book, targets=None, *, hashes=None):
 
 def record(output, inputs, fls=None):
     name = local(output)
-    if not INDEX.resolve().is_relative_to(Path.cwd()) or INDEX.is_symlink():
+    if not INDEX.resolve().is_relative_to(Path.cwd().resolve()) or INDEX.is_symlink():
         raise ValueError("Index must stay in the project")
     book = load()
     inputs = list(dict.fromkeys(map(local, inputs)))

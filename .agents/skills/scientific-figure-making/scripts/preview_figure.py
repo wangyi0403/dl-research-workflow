@@ -93,7 +93,7 @@ def main():
     parser.add_argument("--span", choices=["keep", "single", "double", "both"], default="keep")
     parser.add_argument("--engine", choices=["pdf", "xelatex", "lualatex"], default="pdf")
     args = parser.parse_args()
-    root = Path.cwd()
+    root = Path.cwd().resolve()
     source = args.source or args.main
     if not re.fullmatch(r"[\w. -]+\.tex", str(args.main)) or args.main.name != str(args.main):
         parser.error("--main must be a .tex filename in paper/")
