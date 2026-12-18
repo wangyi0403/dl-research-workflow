@@ -10,11 +10,21 @@
 
 论文规划、完整起草、图题编辑和投稿检查按需读取 [docs/WRITING_STANDARD.md](docs/WRITING_STANDARD.md)。研究型论文默认七章：引言、相关工作、方法、数据与实验设置、实验结果、深入分析、结论；在 docs/09_paper_plan.md 实化逐章字数/图/表预算，依据当前用户要求、已批准结构及已核验期刊要求调整。规范内的参考稿计数和编辑经验不替代项目证据或现行期刊要求。
 
+图表制作与终版检查见 [FIGURE_STANDARD.md](docs/FIGURE_STANDARD.md)，按 09 规划、10 核验。修订后在 11 复核受影响的内容和渲染页。
+
+## 目录与任务范围
+
+[data/](data/README.md) 放研究数据和可复用预处理，`literature/` 放参考原文。按 00 选择当前稿件的文献范围，按 03 登记证据。需要筛选或获取 PDF 时，从 03 的全文流程进入。正文、引文库和回复信放 `paper/`。
+
+实验实现放 `experiments/src/`，启动与汇总入口放 `experiments/scripts/`。论文拼图用根目录 `figures.pptx`。[results/figures/](results/figures/README.md) 直接放同名绘图代码、独立图源和成图，不再按图建目录。已有项目沿用已核实的原路径。
+
+局部任务从指定稿件、图表或记录出发，沿引用核对受影响项。完整规划或阶段验收才按相应 Gate 核查全部必要条件。遇到实质冲突时先定位能区分解释的原始证据或最小检验，未受影响的工作继续。
+
 ## 动态工具与技能
 
 不要在项目文件里复制全局插件、应用或 MCP 清单。每项任务根据当前会话实际可调用的工具和全局能力路由选择入口；只在 docs/00_start.md 记录会阻碍本项目的能力缺口，不维护会过期的全局工具快照。
 
-.agents/skills/ 保存项目级核心技能。使用 `python tools/project.py list` 查看随仓库发布的技能，使用 `python tools/project.py add <project-path> --profile <profile>` 按阶段补充。兼容其他助手时按 [SETUP.md](SETUP.md) 使用原生目录适配或显式读取，先核验当前工具能力，不安装或修改全局配置。
+.agents/skills/ 保存项目级核心技能。使用 `python tools/project.py list` 查看随仓库发布的技能，在原始发布仓库运行 `python tools/project.py add <project-path> --profile <profile>` 按阶段补充。已初始化的研究项目仅用于本项目工作、检查与查询。兼容其他助手时按 [SETUP.md](SETUP.md) 使用原生目录适配或显式读取，先核验当前工具能力，不安装或修改全局配置。
 
 ## 证据与学术责任
 

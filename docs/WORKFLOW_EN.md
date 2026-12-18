@@ -53,11 +53,9 @@ For expensive alternatives, 05 can specify a representative development subset, 
 baseline and a budget for screening after Gate B. Define when to scale up, stop,
 or defer judgment because the subset cannot test the claim.
 
-**Gate B:** Verify leakage-free splits, validation/model selection and final-test
-rules, meaningful baselines, declared metrics and inclusion rules, independent units,
-statistical treatment, frozen configurations, budget and interpretation of negative
-results. Engineering and mechanism claims require their corresponding evidence,
-not decorative extra datasets.
+**Gate B:** Verify the comparison or synthesis protocol, inclusion rules, independent units, uncertainty, budget and decision criteria. For predictive work, check split integrity, model selection and held-out testing. For reviews, check search, screening, extraction and evidence quality. Match engineering and mechanism checks to the actual claim.
+
+Formal experiments and method comparisons require Gate B. A previously authorized feasibility pilot may run earlier under 05 with an explicit question, readout, budget and stopping rule. Use the same registry for every run and record any test exposure.
 
 ## Stage 2 — Run and interpret experiments
 
@@ -103,11 +101,25 @@ place; wording agrees with the claim status.
 
 Use `scientific-figure-making` for data figures and `paper-illustration` for conceptual
 figures. Preserve numerical inputs, plotting code, units, uncertainty, labels and
-claim identities. Record reproducibility and actual-size visual checks in 10.
+claim identities. Keep plot code and outputs side by side under `results/figures/`. Compose panels in the root `figures.pptx` and record the slide, provenance and final-size checks in 10.
 
 **Gate E:** Figures and tables are reproducible, accurate, traceable and legible,
 with consistent captions and scientific meaning. Internal drafting can defer prose consistency or final layout of a non-decisive illustration with settled scientific content. Record each outstanding task in 10 and close it before Gate F passes.
 Critical unknown scientific evidence or failed figure validity cannot use this route.
+
+### Figure and revision checks
+
+For a key figure with no settled design, compare two or three layouts using the same evidence. Record the choice in 10. Use editable sources for diagrams and reproducible code for data plots. For style changes compare Matplotlib data snapshots with `plot_guard.py`. Choose consistent series colors, using the optional Google, Microsoft or Xiaomi sets in [the style profile](../resources/author-figure-style.json) where appropriate.
+
+Use the following examples from a project root with the corresponding profiles installed. Supply actual filenames, labels and placement widths. File checks require the relevant Python packages in the figure skill requirements, including pypdf and PyMuPDF for PDF checks. Page previews also need latexmk, a recent LaTeX distribution and Pillow.
+
+```bash
+python .agents/skills/scientific-figure-making/scripts/check_figure.py results/figures/plot.pdf --strict --display-width-in 3.4
+python .agents/skills/scientific-figure-making/scripts/preview_figure.py --label fig:case results/figures/plot.pdf
+python .agents/skills/paper-audit/scripts/revision.py diff old.pdf new.pdf --preview
+```
+
+Use verified venue requirements from 02. For repeated builds lacking dependency tracking, register only verified outputs with `figure_links.py record OUTPUT INPUTS...`. Run `figure_links.py check --output OUTPUT` after an input changes. Gate mode checks links for registered manuscripts. Rebuild and verify affected outputs before updating a binding. Unregistered inputs still need review. For implementation details see the figure skill’s `references/publication_checklist.md` and paper-audit’s `references/AUDIT_GUIDE.md`.
 
 ## Stage 4 — Draft and verify the manuscript
 
@@ -144,8 +156,7 @@ detector scores or invent author, ethics or availability statements.
 
 **Gate F:** The target-language source is stable, references and numbers are checked,
 evidence links are complete, pending E tasks are closed, applicable format and
-disclosure requirements are verified and the manuscript compiles. A script pass
-alone is not scientific or editorial approval.
+disclosure requirements are verified and the compiled or rendered manuscript is checked. For Word or Markdown use the text screen in 11 and review unsupported content directly. Run the audit gate for TeX, Typst or PDF. Automated checks alone do not establish scientific approval.
 
 ## Stage 5 — Review and repair
 

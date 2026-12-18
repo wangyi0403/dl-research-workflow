@@ -32,7 +32,9 @@ For engineering research, distinguish the field problem, the proposed contributi
 
 ### 2. Establish evidence readiness
 
-Use the available scholarly-search route for discovery and authoritative records or original sources for verification. Start with a bounded, auditable batch, then expand only when nearest work, contradictory evidence, or coverage gaps remain material.
+For supplied papers, answer from the original documents in the active paper's scope. Follow the local reading rules in record 03. For multiple manuscripts, resolve the active ID from 00 or the request. Use `python -B <skill-dir>/scripts/init_paper_library.py --project . --paper-id ID` only when initializing that paper's folder. For an incremental review use `python -B <skill-dir>/scripts/scan_literature.py literature/ID --evidence docs/03_idea_report.md` (omit `/ID` for a single-paper project). For a shared file, pass its exact path and `--paper-id ID`. Multi-paper evidence keys start with `ID:`. Report unscoped older records for review rather than silently importing them. A byte match identifies an existing file, never proof of reading or support. Return a synthesis with locations, changes and remaining gaps. Avoid duplicate reading logs or requiring a reference manager.
+
+Use record 03 for a deduplicated candidate list and explain which items need full text. A search request alone does not authorize downloading. If asked to select and obtain papers, reuse matching local files and acquire only the authorized set. Follow [selection, browser-only full text and file verification](references/legal-fulltext-access.md) for public, institutional or user-supplied copies. Track access, version, reading scope and support separately. For acquisition-only requests, stop after the requested list, verified files and per-item blockers.
 
 For each consequential source, record:
 

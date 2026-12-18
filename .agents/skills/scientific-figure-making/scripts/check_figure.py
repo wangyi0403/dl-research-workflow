@@ -8,6 +8,9 @@ from __future__ import annotations
 
 import argparse
 import glob
+import json
+from pathlib import Path
+import re
 import math
 import os
 import sys
@@ -62,7 +65,7 @@ def _check_raster(path: str, ext: str, min_dpi: int,
     if target_inches:
         effective = tuple(px / inches for px, inches in zip(info["size_px"], target_inches))
         info["effective_dpi"] = effective
-        if min(round(v) for v in effective) < min_dpi:
+        if min(effective) + 1e-6 < min_dpi:
             issues.append(("FAIL", f"Effective DPI at target size = {effective[0]:.2f} x {effective[1]:.2f}, below {min_dpi}."))
     return issues, info
 
@@ -173,7 +176,8 @@ def _check_svg(path: str) -> list[tuple[str, str]]:
 
 def check_figure(path: str, min_dpi: int = 300,
                  target_inches: tuple[float, float] | None = None,
-                 *, pdf_layout: bool = False
+                 *, pdf_layout: bool = False, display_width_in: float | None = None,
+                 min_font_pt: float = 7.0, min_stroke_pt: float = 0.4, hard=()
                  ) -> tuple[list[tuple[str, str]], dict]:
     """Return issues (INFO/WARN/UNKNOWN/FAIL) and metadata without modifying files."""
     issues: list[tuple[str, str]] = []
@@ -182,6 +186,10 @@ def check_figure(path: str, min_dpi: int = 300,
         raise ValueError("min_dpi must be finite and positive")
     if target_inches is not None and (len(target_inches) != 2 or not all(math.isfinite(v) and v > 0 for v in target_inches)):
         raise ValueError("target_inches must contain two finite positive values")
+    if any(v is not None and (not math.isfinite(v) or v <= 0)
+           for v in (display_width_in, min_font_pt, min_stroke_pt)):
+        raise ValueError("Display width and print thresholds must be finite and positive")
+    pdf_layout = pdf_layout or display_width_in is not None
     if not os.path.isfile(path):
         return [("FAIL", f"File does not exist: {path}")], info
     ext = _ext(path)
@@ -200,7 +208,7 @@ def check_figure(path: str, min_dpi: int = 300,
                 else:
                     from pdf_layout import inspect_pdf_layout
 
-                layout_issues, layout_info = inspect_pdf_layout(path)
+                layout_issues, layout_info = inspect_pdf_layout(path, display_width_in, min_font_pt, min_stroke_pt, hard)
                 issues.extend(layout_issues)
                 info.update(layout_info)
         elif ext == "svg":
@@ -221,7 +229,7 @@ def check_figure(path: str, min_dpi: int = 300,
 def print_report(path: str, issues: list, info: dict) -> str:
     """Print and return the file-check verdict, not a publication approval."""
     print(f"\n--- {path} ---")
-    for key in ("category", "ext", "size_px", "dpi", "effective_dpi", "page_sizes_inches", "pdf_layout_pages_checked"):
+    for key in ("category", "ext", "size_px", "dpi", "effective_dpi", "page_sizes_inches", "pdf_layout_pages_checked", "pdf_print_metrics"):
         if key in info:
             print(f"  {key}: {info[key]}")
     verdict = max((s for s, _ in issues), key=SEVERITY.__getitem__, default="PASS")
@@ -231,15 +239,57 @@ def print_report(path: str, issues: list, info: dict) -> str:
     return verdict
 
 
+def venue_rule(identifier, source=Path("docs/02_journal_scouting.md")):
+    """Read one explicitly selected, sourced table row; never infer journal policy."""
+    rows = [[c.strip() for c in line.strip().strip("|").split("|")]
+            for line in source.read_text(encoding="utf-8-sig").splitlines() if line.strip().startswith("|")]
+    hits = [r for r in rows if r[0] == identifier]
+    if len(hits) != 1 or len(hits[0]) != 5 or not all(hits[0]):
+        raise ValueError("Expected one complete sourced requirement row in 02")
+    fragments = re.findall(r'fig:(\{[^{}]+\})', hits[0][1])
+    if len(fragments) != 1:
+        raise ValueError("Missing or ambiguous fig: JSON in requirement")
+    rules = json.loads(fragments[0])
+    if not rules:
+        raise ValueError("Empty rule")
+    for key, value in rules.items():
+        if key == "formats":
+            if not isinstance(value, list) or not value or not all(isinstance(v, str) and v.isalpha() for v in value):
+                raise ValueError("Expected format extensions")
+        elif key not in {"min_dpi", "min_font_pt", "min_stroke_pt", "max_width_mm"} or (
+                type(value) not in (int, float) or not math.isfinite(value) or value <= 0):
+            raise ValueError(f"Unsupported or invalid requirement: {key}")
+    return rules
+
+
 def _cli() -> int:
     parser = argparse.ArgumentParser(description="Read-only figure file checker")
     parser.add_argument("paths", nargs="+", help="Figure paths or globs")
-    parser.add_argument("--min-dpi", type=int, default=300)
+    parser.add_argument("--min-dpi", type=int, default=None)
     parser.add_argument("--width-in", type=float, help="PDF export width / raster display width in inches")
     parser.add_argument("--height-in", type=float, help="PDF export height / raster display height in inches")
     parser.add_argument("--strict", action="store_true", help="Exit 2 for FAIL, 3 for incomplete required checks (UNKNOWN)")
     parser.add_argument("--pdf-layout", action="store_true", help="Check actual PDF text boxes and straight strokes for possible collisions")
+    parser.add_argument("--display-width-in", type=float, help="Final PDF placement width in inches; enables --pdf-layout")
+    parser.add_argument("--min-font-pt", type=float, help="Warn below this effective font size (default 7 PDF pt)")
+    parser.add_argument("--min-stroke-pt", type=float, help="Warn below this effective stroke width (default 0.4 PDF pt)")
+    parser.add_argument("--rule", help="Verified hard requirement ID in docs/02_journal_scouting.md")
     args = parser.parse_args()
+    try:
+        rules = venue_rule(args.rule) if args.rule else {}
+    except (ValueError, OSError) as exc:
+        parser.error(str(exc))
+    if rules:
+        print(f"Rule {args.rule}: {rules}")
+        for key in ("min_dpi", "min_font_pt", "min_stroke_pt"):
+            if key in rules:
+                if getattr(args, key) not in (None, rules[key]):
+                    parser.error(f"Conflicting override of {key}")
+                setattr(args, key, rules[key])
+    args.min_dpi = 300 if args.min_dpi is None else args.min_dpi
+    audit = (args.display_width_in, args.min_font_pt, args.min_stroke_pt)
+    if any(v is not None and (not math.isfinite(v) or v <= 0) for v in audit):
+        parser.error("Display width and print thresholds must be finite and positive")
     if (args.width_in is None) != (args.height_in is None):
         parser.error("--width-in and --height-in must be supplied together")
     target = None if args.width_in is None else (args.width_in, args.height_in)
@@ -250,7 +300,28 @@ def _cli() -> int:
         expanded.extend(glob.glob(pattern) or [pattern])
     verdicts = []
     for path in expanded:
-        issues, info = check_figure(path, min_dpi=args.min_dpi, target_inches=target, pdf_layout=args.pdf_layout)
+        issues, info = check_figure(path, min_dpi=args.min_dpi, target_inches=target,
+                                    pdf_layout=args.pdf_layout or any(v is not None for v in audit),
+                                    display_width_in=args.display_width_in,
+                                    min_font_pt=args.min_font_pt or 7.0, min_stroke_pt=args.min_stroke_pt or 0.4,
+                                    hard=rules if args.display_width_in else ())
+        ext = _ext(path)
+        aliases = {"jpg": "jpeg", "tif": "tiff"}
+        if "formats" in rules and aliases.get(ext, ext) not in {
+                aliases.get(v.lower(), v.lower()) for v in rules["formats"]}:
+            issues.append(("FAIL", f".{ext} is outside rule {args.rule}"))
+        if "max_width_mm" in rules:
+            width = args.display_width_in if ext == "pdf" else args.width_in
+            if not width:
+                issues.append(("UNKNOWN", "Supply actual placement width to verify the rule"))
+            elif width * 25.4 > rules["max_width_mm"] + 0.001:
+                issues.append(("FAIL", f"Placed width {width * 25.4:.2f} mm exceeds rule {args.rule}"))
+        if ext != "pdf" and {"min_font_pt", "min_stroke_pt"} & rules.keys():
+            issues.append(("UNKNOWN", "Type and stroke requirements need a measurable vector PDF"))
+        if ext == "pdf" and {"min_font_pt", "min_stroke_pt"} & rules.keys() and not args.display_width_in:
+            issues.append(("UNKNOWN", "Confirm final PDF placement with --display-width-in"))
+        if "min_dpi" in rules and (ext not in RASTER_OK_FORMATS | JPEG_FORMATS or not target):
+            issues.append(("UNKNOWN", "Verify raster DPI on the placed image at final size"))
         verdicts.append(print_report(path, issues, info))
     if args.strict:
         if "FAIL" in verdicts:

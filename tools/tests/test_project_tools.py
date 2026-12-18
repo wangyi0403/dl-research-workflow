@@ -23,6 +23,31 @@ class DeploymentTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertFalse(self.target.exists())
 
+    def test_library_setup_preserves_preexisting_references(self):
+        folder = self.target / "literature"
+        folder.mkdir(parents=True)
+        local = folder / "source.md"
+        local.write_bytes(b"Existing local evidence")
+        result = self.command("init", self.target, "--profile", "research")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue((folder / ".gitkeep").is_file())
+        self.assertEqual(local.read_bytes(), b"Existing local evidence")
+        for item in ("figures.pptx", "data/prepare.py", "data/README.md", "results/figures/README.md"):
+            self.assertEqual((self.target / item).read_bytes(), (ROOT / item).read_bytes())
+        self.assertFalse((self.target / "figures").exists())
+        self.assertTrue((self.target / "data").is_dir())
+        self.assertFalse((self.target / "data" / "literature").exists())
+        self.assertTrue((self.target / ".agents/skills/research-ideation/scripts/scan_literature.py").is_file())
+
+    def test_existing_composition_is_never_replaced(self):
+        self.target.mkdir()
+        existing = self.target / "figures.pptx"
+        existing.write_bytes(b"work in progress")
+        result = self.command("init", self.target)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(existing.read_bytes(), b"work in progress")
+        self.assertEqual(list(self.target.iterdir()), [existing])
+
     def test_conflict_is_detected_before_writes(self):
         self.target.mkdir()
         existing = self.target / "AGENTS.md"
@@ -56,6 +81,17 @@ class DeploymentTests(unittest.TestCase):
         state = json.loads((self.target / ".agenthub/project.json").read_text(encoding="utf-8"))
         self.assertEqual(state["agent"], "claude")
         self.assertNotIn(str(ROOT), json.dumps(state))
+
+    def test_project_cannot_republish_its_study_as_a_template(self):
+        build = self.command("init", self.target)
+        self.assertEqual(build.returncode, 0, build.stderr)
+        (self.target / "docs/00_start.md").write_text("Private study", encoding="utf-8")
+        other = self.target.parent / "other"
+        result = subprocess.run([sys.executable, "-B", str(self.target / "tools/project.py"),
+                                 "init", str(other)], capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("original distribution checkout", result.stderr)
+        self.assertFalse(other.exists())
 
     def test_repository_self_target_is_rejected(self):
         result = self.command("init", ROOT, "--dry-run")

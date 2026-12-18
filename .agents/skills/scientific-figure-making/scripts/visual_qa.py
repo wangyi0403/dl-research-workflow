@@ -28,13 +28,13 @@ Usage
 
     fig, ax = plt.subplots()
     ...
-    png = render_preview(fig, "figs/_preview.png", dpi=150)  # 给 AI 读图
+    png = render_preview(fig, "tmp/figure-review/01.png", dpi=150)
     issues = audit_layout(fig)
     print_report(issues)
 
 CLI:
     python visual_qa.py demo                       # 跑一遍自检演示
-    python visual_qa.py figs/fig1.png --preview out.png
+    python .agents/skills/scientific-figure-making/scripts/visual_qa.py results/figures/01_line.pdf --preview tmp/figure-review/01.png
 """
 from __future__ import annotations
 
@@ -296,7 +296,7 @@ def print_report(issues: list[tuple[str, str]]) -> str:
     return verdict
 
 
-def _demo() -> int:
+def _demo(out_png: str | None = None) -> int:
     """构造一张有版面问题的图，演示 audit_layout 能抓出来。"""
     import numpy as np
     rng = np.random.default_rng(1)
@@ -312,8 +312,10 @@ def _demo() -> int:
     print("=== visual_qa demo：对一张刻意做坏版面的图自检 ===")
     issues = audit_layout(fig)
     print_report(issues)
-    out = render_preview(fig, "./visual_qa_demo.png", dpi=120)
-    print(f"\n预览已写出：{out}（可用 Read 工具读图复核）")
+    if out_png:
+        out = render_preview(fig, out_png, dpi=120)
+        print(f"\n预览已写出：{out}（可用 Read 工具读图复核）")
+    plt.close(fig)
     print("注：缺字检测只在中文未配字体等情况下才会 FAIL；本 demo 主要展示裁切+重叠。")
     return 0
 
@@ -326,8 +328,11 @@ def _cli() -> int:
     p.add_argument("--dpi", type=int, default=150)
     args = p.parse_args()
 
-    if args.target == "demo" or args.target is None:
-        return _demo()
+    if args.target is None:
+        p.print_help()
+        return 0
+    if args.target == "demo":
+        return _demo(args.preview)
 
     if args.preview:
         out = render_preview(args.target, args.preview, dpi=args.dpi)

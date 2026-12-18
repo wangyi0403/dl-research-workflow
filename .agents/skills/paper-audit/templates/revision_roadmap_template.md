@@ -98,14 +98,12 @@ Style, formatting, and minor issues. Correspond to Minor severity findings.
 
 After completing revisions, run:
 ```bash
-python audit.py {file_path} --mode re-audit --previous-report {this_report_path}
+python audit.py {file_path} --mode re-audit --previous-report {prior_findings_json}
 ```
 
-This will verify each item against the revised paper and report:
-- FULLY_ADDRESSED / PARTIALLY_ADDRESSED / NOT_ADDRESSED per item
-- Any new issues introduced during revision
-- Updated scores for comparison
-```
+Use the original findings JSON as the baseline. Compare severity changes and
+unmatched findings with the actual revision and its supporting evidence before
+recording repair or regression. Keep missing findings UNKNOWN pending review.
 
 ---
 
@@ -116,4 +114,4 @@ This will verify each item against the revised paper and report:
 3. **Prioritization**: P1 > P2 > P3, reflecting impact on paper quality
 4. **Time estimation**: Helps authors plan their revision schedule
 5. **Verifiability**: Each P1 item has acceptance criteria
-6. **Compatibility**: Format works as input for re-audit mode verification
+6. **Compatibility**: Link each action to the corresponding prior findings JSON.

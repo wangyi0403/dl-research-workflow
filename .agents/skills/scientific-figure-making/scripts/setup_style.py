@@ -6,13 +6,13 @@ Publication-grade matplotlib / seaborn style configuration.
 应用出版级样式预设。支持 nature / ieee / science / general 四种期刊预设，
 支持中英文（lang='zh'/'en'），中文模式按优先级自动查找
 Noto Sans CJK SC > Source Han Sans SC > SimHei > Microsoft YaHei
-并修正负号渲染。SciencePlots 可选——装了就用，没装回退到内置等效预设。
+并修正负号渲染。SciencePlots 可选——可用时载入其样式，再应用本脚本的可覆盖默认值。
 
 Usage
 -----
     from setup_style import setup_style
 
-    # Nature 单栏英文图
+    # Example named preset for an English-language figure
     setup_style(journal='nature', lang='en')
 
     # 中文期刊通用
@@ -34,10 +34,8 @@ import matplotlib.font_manager as fm
 import matplotlib.pyplot as plt
 
 
-# 期刊预设：figsize 单位为英寸，对应该期刊单栏标称宽度
-# Nature: 89mm = 3.5 in  双栏: 183mm = 7.2 in
-# Science: 与 Nature 接近
-# IEEE: 单栏 3.5 in, 双栏 7.16 in
+# Configurable starting presets; verify the actual venue and display size.
+# figsize describes the canvas in inches, not a guaranteed saved boundary.
 JOURNAL_PRESETS = {
     "nature": {
         "figure.figsize": (3.5, 2.625),  # 4:3 ratio @ 89mm
@@ -130,7 +128,7 @@ JOURNAL_PRESETS = {
     },
 }
 
-# 中文字体优先级列表（按可用性 + 期刊接受度排序）
+# Candidate CJK fallback families; inspect actual glyphs and venue requirements.
 CJK_FONT_PRIORITY = [
     "Noto Sans CJK SC",
     "Noto Sans SC",
@@ -195,8 +193,8 @@ def configure_chinese_fonts(serif_for_zh: bool = False) -> str:
     自动检测并配置中文字体；同时修正负号渲染。
 
     Args:
-        serif_for_zh: True 时优先选用衬线中文字体（宋体类），用于中文期刊
-            "宋体正文 + Times New Roman 数字" 的混排约定。
+        serif_for_zh: Prefer candidate CJK serif families when True; choose the
+            actual font policy from the project and verified venue requirements.
     Returns:
         实际选用的中文字体名。
     Raises:
@@ -222,8 +220,7 @@ def configure_chinese_fonts(serif_for_zh: bool = False) -> str:
     if chosen is None:
         raise RuntimeError(CJK_INSTALL_HINT)
 
-    # 本仓库统一西文用 Arial（用户偏好，不用 Times New Roman）。
-    # serif_for_zh 时中文走宋体类，西文回退 DejaVu Serif（仍不引入 Times）。
+    # These fallback defaults remain overridable by the project font policy.
     plt.rcParams["font.family"] = ["sans-serif"] if not serif_for_zh else ["serif"]
     if serif_for_zh:
         plt.rcParams["font.serif"] = [chosen, "DejaVu Serif"]
@@ -271,7 +268,7 @@ def setup_style(
         journal: 'nature' | 'science' | 'ieee' | 'general'
         lang: 'en' | 'zh' — 中文模式自动配置中文字体并修正负号
         use_sciplots: 优先尝试 SciencePlots；不可用则回退到内置预设
-        serif_for_zh: 中文模式下使用宋体类衬线字体（中文期刊常约定）
+        serif_for_zh: Use a CJK serif fallback when requested by the project.
         constrained_layout: 默认 True——全局开启 constrained_layout 自适应排版，
             从源头减少标题/轴标签被裁、图例压数据、子图互相重叠。需要手动
             subplots_adjust 或某些 colorbar 写法时可传 False 关闭。

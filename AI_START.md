@@ -1,8 +1,8 @@
 # Start a research project / 开始科研项目
 
-Read `AGENTS.md`, `docs/00_start.md` and the document index before acting. Follow the current user's project decisions and the host's higher-priority instructions. Load only the current stage and relevant skill; do not run the entire workflow just because this template is present.
+Start with `AGENTS.md` and the relevant state in `docs/00_start.md`. Use the document index to locate additional records when needed. Follow the current user's project decisions and the host's higher-priority instructions. Load only the current stage and relevant skill; do not run the entire workflow just because this template is present.
 
-先读 `AGENTS.md`、`docs/00_start.md` 和文档索引。当前用户决定与宿主的上位规则优先。只读取当前阶段及相关技能，不因模板存在而自动启动完整科研流程。
+从 `AGENTS.md` 和 `docs/00_start.md` 的相关状态开始，需要定位材料时查文档索引。当前用户决定与宿主的上位规则优先。只读取当前阶段及相关技能，不因模板存在而自动启动完整科研流程。
 
 Skills have one canonical copy under `.agents/skills/<name>/SKILL.md`. If native skill discovery is unavailable, explicitly read the selected `SKILL.md` and its required references. Use `python tools/project.py list` to inspect the bundled profiles.
 

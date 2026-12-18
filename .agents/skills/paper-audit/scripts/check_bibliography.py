@@ -54,6 +54,30 @@ def load_verifier():
     raise ImportError("The project-local latex-paper-en bibliography verifier is missing")
 
 
+def check_online(entries: list[dict], email: str, issues: list[dict]) -> str:
+    """Return the coverage gap, if any. Keep the existing missing-identifier scope."""
+    if not entries:
+        return "No BibTeX entries without DOI or URL were eligible for online lookup."
+    try:
+        from online_bib_verify import OnlineBibVerifier
+    except ImportError:
+        return "Optional online_bib_verify is unavailable. Verify metadata via an authorized source."
+    client = OnlineBibVerifier(polite_email=email or None)
+    unresolved = []
+    for entry in entries:
+        key = entry["key"]
+        result = client.verify_entry({**entry["fields"], "key": key})
+        if result.status == "mismatch":
+            issues.append({"severity": "error", "key": key,
+                           "message": f"{key}: online metadata mismatch: {', '.join(result.mismatches)}"})
+        elif result.status != "verified":
+            unresolved.append(key)
+        elif result.suggested_doi:
+            issues.append({"severity": "warning", "key": key,
+                           "message": f"{key}: check suggested DOI {result.suggested_doi}"})
+    return "Online lookup unresolved for: " + ", ".join(unresolved) if unresolved else ""
+
+
 def check_bibliography(source: Path, *, online: bool = False, email: str = "") -> dict:
     source = source.resolve()
     if source.suffix.lower() not in {".tex", ".bib"}:
@@ -68,13 +92,19 @@ def check_bibliography(source: Path, *, online: bool = False, email: str = "") -
     inline_keys = set(re.findall(r"\\bibitem(?:\[[^\]]*\])?\s*\{([^}]+)\}", content))
     keys = set(inline_keys)
     count = len(inline_keys)
+    candidates = []
     verifier_class = load_verifier() if paths else None
     for path in paths:
         if not path.is_file():
             issues.append({"severity": "error", "message": f"Bibliography file not found: {path}"})
             continue
-        verifier = verifier_class(str(path), online=online, email=email or None, style="default")
+        # The runtime verifier prints warnings to stdout if its optional online helper
+        # is missing. Run its local checks independently to keep the JSON intact.
+        verifier = verifier_class(str(path), online=False, style="default")
         result = verifier.verify()
+        if online:
+            lookup = {item["key"] for item in result["needs_online_check"]}
+            candidates.extend(entry for entry in verifier.entries if entry["key"] in lookup)
         for issue in result["issues"]:
             issues.append({**issue, "message": f"{path.name}: {issue['message']}"})
         file_keys = {entry["key"] for entry in verifier.entries}
@@ -88,13 +118,19 @@ def check_bibliography(source: Path, *, online: bool = False, email: str = "") -
     missing = cited - keys
     if missing:
         issues.append({"severity": "error", "message": "Citations not found in bibliography: " + ", ".join(sorted(missing))})
+    online_gap = check_online(candidates, email, issues) if online else ""
     if issues:
         status = "FAIL" if any(i["severity"] == "error" for i in issues) else "WARNING"
     else:
         status = "PASS" if paths or inline_keys else "NOT_APPLICABLE"
-    return {"status": status, "total_entries": count, "cited_keys": sorted(cited),
-            "bibliographies": [str(p) for p in paths], "issues": issues,
-            "detail": "Local identity/consistency check; scientific support still requires source verification"}
+    report = {"status": status, "total_entries": count, "cited_keys": sorted(cited),
+              "bibliographies": [str(p) for p in paths], "issues": issues,
+              "detail": "Local identity/consistency check; scientific support still requires source verification"}
+    if online_gap:
+        report.update(online_status="UNAVAILABLE", message=online_gap)
+        if status != "FAIL":
+            report.update(status="UNAVAILABLE", local_status=status)
+    return report
 
 
 def main() -> int:
@@ -105,7 +141,9 @@ def main() -> int:
     args = parser.parse_args()
     result = check_bibliography(args.file, online=args.online, email=args.email)
     print(json.dumps(result, indent=2, ensure_ascii=False))
-    return 1 if result["status"] == "FAIL" else 0
+    if result["status"] == "FAIL":
+        return 1
+    return 2 if args.online and result["status"] in {"UNAVAILABLE", "SKIP"} else 0
 
 
 if __name__ == "__main__":

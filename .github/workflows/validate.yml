@@ -26,6 +26,8 @@ jobs:
         run: python -B -m unittest discover -s experiments/tests -p "test_*.py"
       - name: Validate recorded runner
         run: python -B -m unittest discover -s .agents/skills/experiment-runner/tests -p "test_*.py"
+      - name: Validate paper library isolation
+        run: python -B -m unittest discover -s .agents/skills/research-ideation/tests -p "test_*.py"
       - name: Validate manuscript audit runtime
         run: python -B -m unittest discover -s .agents/skills/paper-audit/evals -p "test_*.py"
       - name: Validate release package checks

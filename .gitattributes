@@ -3,3 +3,4 @@
 *.jpg -text
 *.jpeg -text
 *.pdf -text
+*.pptx -text

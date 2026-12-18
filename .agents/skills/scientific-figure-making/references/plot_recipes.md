@@ -1,6 +1,6 @@
-# 七类图配方
+# 常用科研图配方
 
-每一节给一份**可直接运行的 Python 代码**——直接复制改数据就能出图。所有代码假设已经调过 `setup_style()`。
+示例使用合成数据。从项目根目录运行通用前置，再执行选定图型的代码。使用前将输入替换为已核验数据，按实际任务确定统计方法和样式。
 
 ## 目录
 
@@ -20,9 +20,14 @@
 
 ## 通用前置
 
+所有示例直接保存到 `results/figures/`，不按图名或实验编号建子目录。绘图代码与导出文件使用同一主名，例如 `comparison.py`、`comparison.pdf`、`comparison.png`。诊断图用实验 ID 作文件名前缀。既有项目按原路径引用，原样使用时不另存副本。
+
 ```python
-import sys, os
-sys.path.insert(0, '../scripts')   # 假设从 references/ 调
+from pathlib import Path
+import sys
+
+skill_scripts = Path('.agents/skills/scientific-figure-making/scripts').resolve()
+sys.path.insert(0, str(skill_scripts))
 from setup_style import setup_style
 from export_figure import export_figure
 
@@ -74,7 +79,7 @@ ax.set_ylabel('Response (a.u.)')
 ax.legend(frameon=False, loc='lower right')
 
 # 图注必须写: shaded band = SEM, n = 12 mice per group.
-export_figure(fig, 'figs/01_line', formats=['pdf', 'svg', 'png'],
+export_figure(fig, 'results/figures/01_line', formats=['pdf', 'svg', 'png'],
               size_inches=(3.5, 2.625), dpi=300, grayscale_preview=True)
 ```
 
@@ -124,7 +129,7 @@ ax.set_xlabel(''); ax.set_ylabel('Score (a.u.)')
 ax.legend(title='', frameon=False, loc='upper left')
 
 # 图注: bars = mean ± SEM; dots = individual replicates; n = 10 per group.
-export_figure(fig, 'figs/02_bar', formats=['pdf', 'svg', 'png'],
+export_figure(fig, 'results/figures/02_bar', formats=['pdf', 'svg', 'png'],
               size_inches=(3.5, 2.625), dpi=300)
 ```
 
@@ -175,7 +180,7 @@ for g, c in zip(['A', 'B'], [OKABE[2], OKABE[6]]):
 ax.set_xlabel('Predictor x'); ax.set_ylabel('Response y')
 ax.legend(title='Group', frameon=False, loc='lower right')
 
-export_figure(fig, 'figs/03_scatter', formats=['pdf', 'svg', 'png'],
+export_figure(fig, 'results/figures/03_scatter', formats=['pdf', 'svg', 'png'],
               size_inches=(3.5, 3.0), dpi=300)
 ```
 
@@ -215,7 +220,7 @@ ax.legend(title='', frameon=False)
 # sns.violinplot(..., inner=None, cut=0)
 # inner=None 关掉内部小条；cut=0 让小提琴不超出数据范围
 
-export_figure(fig, 'figs/04_box', formats=['pdf', 'svg', 'png'],
+export_figure(fig, 'results/figures/04_box', formats=['pdf', 'svg', 'png'],
               size_inches=(3.5, 2.625), dpi=300)
 ```
 
@@ -269,7 +274,7 @@ hm = sns.heatmap(
 ax.tick_params(labelsize=6)
 hm.collections[0].colorbar.ax.tick_params(labelsize=6)
 
-export_figure(fig, 'figs/05_heatmap', formats=['pdf', 'svg', 'png'],
+export_figure(fig, 'results/figures/05_heatmap', formats=['pdf', 'svg', 'png'],
               size_inches=(3.5, 3.0), dpi=300)
 ```
 
@@ -308,7 +313,7 @@ ax.set_ylabel('Response (a.u.)')
 ax.legend(frameon=False, loc='lower right')
 
 # 图注: data = mean ± SEM, n = 8 wells per dose.
-export_figure(fig, 'figs/06_errbar', formats=['pdf', 'svg', 'png'],
+export_figure(fig, 'results/figures/06_errbar', formats=['pdf', 'svg', 'png'],
               size_inches=(3.5, 2.625), dpi=300)
 ```
 
@@ -358,7 +363,7 @@ ax.set_xlabel('Value (log-normal)'); ax.set_ylabel('Density')
 ax.set_title('Right-skewed: mean vs median')
 ax.legend(frameon=False, fontsize=6)
 
-export_figure(fig, 'figs/07_distribution', formats=['pdf', 'svg', 'png'],
+export_figure(fig, 'results/figures/07_distribution', formats=['pdf', 'svg', 'png'],
               size_inches=(7.0, 2.8), dpi=300)
 ```
 
@@ -407,7 +412,7 @@ sns.heatmap(
 ax.tick_params(labelsize=6)
 ax.set_title('Feature correlations', fontsize=8)
 
-export_figure(fig, 'figs/08a_corr_heatmap', formats=['pdf', 'svg', 'png'],
+export_figure(fig, 'results/figures/08a_corr_heatmap', formats=['pdf', 'svg', 'png'],
               size_inches=(4.0, 3.5), dpi=300)
 ```
 
@@ -434,7 +439,7 @@ for ax in g.axes.flat:
         ax.set_xlabel(ax.get_xlabel(), fontsize=7)
         ax.set_ylabel(ax.get_ylabel(), fontsize=7)
 
-export_figure(g.fig, 'figs/08b_pairplot', formats=['pdf', 'svg', 'png'],
+export_figure(g.fig, 'results/figures/08b_pairplot', formats=['pdf', 'svg', 'png'],
               size_inches=(6.0, 6.0), dpi=300)
 ```
 
@@ -492,7 +497,7 @@ for ax, label in zip(axes.flat, ['a', 'b', 'c', 'd']):
     ax.text(-0.20, 1.05, label, transform=ax.transAxes,
             fontsize=9, fontweight='bold', va='top', ha='right')
 
-export_figure(fig, 'figs/09_panels', formats=['pdf', 'svg', 'png'],
+export_figure(fig, 'results/figures/09_panels', formats=['pdf', 'svg', 'png'],
               size_inches=(7.2, 5.4), dpi=300, grayscale_preview=True)
 ```
 
@@ -533,8 +538,10 @@ fig = px.scatter(
     title='剂量响应曲线（交互版）',
 )
 fig.update_layout(**common_layout)
-fig.write_html('figs/10_interactive.html')
-fig.write_image('figs/10_interactive.pdf', width=500, height=350)  # 需 pip install kaleido
+Path('results/figures').mkdir(parents=True, exist_ok=True)
+fig.write_html('results/figures/10_interactive.html')
+# Optional PDF export requires an available Kaleido backend.
+# fig.write_image('results/figures/10_interactive.pdf', width=500, height=350)
 ```
 
 **坑**：

@@ -14,7 +14,8 @@ scipilot-figure-skill :: layout_tools.py
 2. **标题/轴标签被裁、图例压数据、子图互相重叠** —— `finalize_figure()`
    出图前兜底启用 constrained_layout（失败回退 tight_layout），统一边距。
 
-两者都是"事后兜底"工具：即使绘制阶段没注意布局，跑一遍也能把版面救回来。
+These helpers adjust labels and layout; inspect the actual export for remaining
+clipping, overlap and alignment issues.
 
 Usage
 -----
@@ -46,11 +47,11 @@ if sys.platform == "win32":
         pass
 
 
-# 子图编号的几种期刊惯例
+# Configurable panel-label aliases, not verified publisher-wide requirements.
 PANEL_STYLES = {
-    "nature": lambda s: s,                    # a  b  c   （小写加粗，Nature/Cell 系）
+    "nature": lambda s: s,                    # a b c; named starting preset
     "science": lambda s: s,                   # a  b  c
-    "ieee": lambda s: f"({s})",               # (a)(b)(c) （IEEE/Elsevier 系）
+    "ieee": lambda s: f"({s})",               # (a)(b)(c); named starting preset
     "paren": lambda s: f"({s})",              # (a)(b)(c)
     "upper": lambda s: s.upper(),             # A  B  C
     "upper_paren": lambda s: f"({s.upper()})",  # (A)(B)(C)
@@ -104,7 +105,7 @@ def add_panel_labels(
         style: 'nature'|'science'(a b c) | 'ieee'|'paren'((a)(b)(c)) |
             'upper'(A B C) | 'upper_paren'((A)(B)(C))。
         fontsize: 标签字号；默认取 rcParams['axes.labelsize']。
-        fontweight: 默认 'bold'（期刊惯例子图标签加粗）。
+        fontweight: Default label weight is 'bold'; override for project or venue.
         x_offset_pt: 水平偏移(points)，负值=移到子图左侧（默认 -20，
             约让标签落在 y 轴标签外侧上方）。
         y_offset_pt: 垂直偏移(points)，正值=上移（默认 +2）。

@@ -30,7 +30,7 @@ Gate E may permit internal initial drafting as `CONDITIONAL` when scientific con
 - **Author stance:** Recover the intended reader judgment from the current manuscript, evidence and accepted decisions. Draft that supported proposition directly, with its actual scope and modality. Do not create an overstrong proposition and then retract it, invent weaknesses, or carry internal audit history into the prose. Read `references/writing-principles.md` for defensive-writing calibration when drafting or substantively revising.
 - **Language:** Use the user-approved workflow. In the research template, Chinese v1/v2 review followed by English is the default, not an irreversible rule.
 - **Source layout:** Preserve the established single-file or multi-file structure unless a confirmed venue rule or explicit user request requires migration.
-- **Figures:** Preserve vector/raster formats, stable filenames, and source links. Copy, convert, flatten, or rename only when the submission package requires it, and re-verify the rendered manuscript afterward.
+- **Figures:** Resolve each asset from record 10, normally a final export such as `results/figures/comparison.pdf` alongside its source `comparison.py`. If the project uses `figures.pptx` for composition, verify the referenced slide and the exported version. Use the actual build location to resolve relative paths. Preserve vector/raster formats, stable filenames, and source links. Copy, convert, flatten, or rename only when the submission package requires it, and re-verify the rendered manuscript afterward.
 - **Citations:** Draft placeholders may identify unresolved citations, but the final manuscript uses only verified records whose source supports the attached claim.
 - **Editorial format:** Apply the project's writing standard and applicable editor requirements recorded in `docs/02_journal_scouting.md`. Keep titles concise, define abbreviations, separate short captions, essential reading notes, and substantive prose, and ensure the conclusion includes evidence-supported insight, application implications, and testable future work. Preserve independent figure readability and scientific scope. Check article self-reference and tense semantically; do not globally replace every occurrence of `study` or force one tense throughout.
 
@@ -41,6 +41,8 @@ Gate E may permit internal initial drafting as `CONDITIONAL` when scientific con
 Use `references/doc-to-paper-mapping.md` to map each planned section to Claim IDs, Evidence IDs, result artifacts, figures/tables, citations, limitations, and reader questions. Resolve contradictions before prose generation.
 
 ### 2. Draft from evidence modules
+
+When switching from review to drafting, pass forward confirmed findings and author decisions with evidence locations. Separate factual support, comparisons, prose exemplars and open hypotheses. Test a proposed deletion by asking which competing predictions a reader could still distinguish. Retain predictions that explain a genuine test. After substantive edits or translation, reconstruct the conclusion from the new passage alone and check its population, baseline, modality and scope against 09. Resolve any drift in the passage itself.
 
 For each section:
 

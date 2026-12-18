@@ -239,25 +239,25 @@ def _suggest_charts(info: dict) -> list[str]:
     if dt and cont:
         suggestions.append(
             f"时间序列存在：用折线图 ({dt[0]} 作 x 轴，"
-            f"{cont[0]}{'/' + cont[1] if len(cont) > 1 else ''} 作 y 轴) + 误差带")
+            f"{cont[0]}{'/' + cont[1] if len(cont) > 1 else ''} 作 y 轴)；有适用的不确定性估计时再考虑误差带")
 
     # 1 个分类 + 1 个连续：经典对比场景
     if cats and cont:
         if group and group.get("small_groups_flag"):
             suggestions.append(
-                f"分类 vs 连续，小样本（每组 n<10）→ "
-                "**箱线图/小提琴图 + stripplot 叠加原始点**；"
-                "**避免**只画均值柱状图，会掩盖分布。")
+                f"分类 vs 连续，存在每组 n<10 的计数提示；先核对独立分析单位，"
+                "按阅读目的考虑原始点或适用的分布摘要，密度估计需有数据支持。")
         else:
             suggestions.append(
-                f"分类 vs 连续，样本量充足 → 箱线图 / 小提琴图，"
-                "或带误差棒的柱状图（误差棒说明 SD/SEM/CI）")
+                f"分类 vs 连续：按目的考虑原始点、适用的分布或汇总图；"
+                "误差棒仅在估计有依据时添加，并说明 SD/SEM/CI 含义。")
 
     # 两个或更多连续 → 散点或散点矩阵
     if len(cont) >= 2:
         if len(cont) == 2:
             suggestions.append(
-                f"两连续变量 {cont[0]} vs {cont[1]} → 散点图（含回归拟合 + r 值）")
+                f"两连续变量 {cont[0]} vs {cont[1]} → 可考虑散点图；"
+                "回归拟合或相关系数按分析目的与适用假设选择。")
         else:
             suggestions.append(
                 f"≥3 个连续变量 → 相关性热力图（{cont[:5]}）或 pairplot 散点矩阵")
@@ -348,8 +348,8 @@ def profile_data(source, group_cols: list[str] | None = None) -> dict:
             entry.update(_profile_categorical(s))
             if entry.get("small_groups_flag"):
                 warnings.append(
-                    f"列 {c!r} 至少有一个类别 n<10 — 小样本必须展示原始数据点，"
-                    "不要只画均值柱状图。")
+                    f"列 {c!r} 至少有一个类别 n<10 — 这是计数筛查提示；"
+                    "核对独立分析单位，并按读图目的考虑原始点或有依据的汇总。")
         elif ctype == TYPE_DATETIME:
             non_null = pd.to_datetime(s, errors="coerce").dropna()
             if len(non_null) > 0:
@@ -416,11 +416,11 @@ def render_report(info: dict) -> str:
         lines.append(f"- Group size: min={gs['min_n_per_group']}, "
                      f"median={gs['median_n_per_group']}, max={gs['max_n_per_group']}")
         if gs["tiny_groups_flag"]:
-            lines.append("- **WARN**: at least one group has n<3 — statistics unreliable; "
-                         "must show all raw points.")
+            lines.append("- **WARN**: at least one group has n<3; inspect the analysis unit, "
+                         "precision and useful display. Count alone does not determine statistical validity.")
         elif gs["small_groups_flag"]:
-            lines.append("- **WARN**: at least one group has n<10 — use box/violin + stripplot "
-                         "rather than mean-only bar chart.")
+            lines.append("- **WARN**: at least one group has n<10; consider observed points or "
+                         "an appropriate summary for the reading task. Density estimates need data support.")
         lines.append("")
 
     # 相关性

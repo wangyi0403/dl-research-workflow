@@ -7,6 +7,8 @@ description: "Create non-data scientific figures such as method diagrams, mechan
 
 Create or guide the creation of non-data scientific figures while preserving an editable source, claim linkage, and visual verification. A prompt is an intermediate artifact, not the default final deliverable.
 
+For unsettled key figures compare layouts under the same constraints. See `docs/FIGURE_STANDARD.md` and the project style profile for optional presets.
+
 ## Principles
 
 - Choose colors, typography, and encodings from the project style and target venue; do not impose universal role colors or a universal font family.
@@ -20,13 +22,15 @@ For each figure in the paper plan:
 
 ### 1. Freeze the figure contract
 
+Use the current author's figures and, when present, `resources/author-figure-style.json` for visual conventions. Select subject-relevant layouts from primary papers. For a method comparison align the unchanged backbone and highlight the intervention. For localization carry one verified example from full context to region, label and output. Keep source IDs and distinguish evidence from layout references. For complex editable figures, test a likely change on a copy, then inspect the saved export for stale text, detached connectors or changed data. Report the actual edit tested in 10.
+
 Record:
 - Figure content and layout
 - project/venue style constraints
 - Spatial arrangement
 - What each element represents
 
-Save the contract or generation notes to `results/figures/0X_xxx.md` when a persistent artifact is needed.
+Store new figures directly in `results/figures/` with one stable filename stem per figure, such as `method.pptx`, `method.pdf` and `method.png`. Keep associated build code and checks in that same flat directory. Do not create per-figure or per-run subfolders. When composing panels in PowerPoint, use the project-root `figures.pptx` as the editable starting point. Record the slide and individual sources in 10. Preserve existing project paths and author files.
 
 **Done when**: the figure purpose, claim, content, layout, terminology, style constraints, and acceptance criteria are explicit.
 
@@ -41,7 +45,7 @@ Save the contract or generation notes to `results/figures/0X_xxx.md` when a pers
 
 ### 3. Produce the figure
 
-Create the requested final asset and a reviewable preview using the selected capability. Retain an editable source when required; do not describe a generated bitmap as editable. For a cropped draw.io figure intended for LaTeX, use the installed CLI's `--crop` PDF export when supported; inspect the complete diagram and its PDF page bounds before inclusion, because a default page export may clip wide diagrams. Keep generated assets, prompts, and sources under `results/figures/` with stable descriptive names. Do not fabricate scientific objects, causal links, quantitative values, or experimental outcomes for visual completeness.
+Create the requested final asset and a reviewable preview using the selected capability. Retain an editable source when required; do not describe a generated bitmap as editable. For a cropped draw.io figure intended for LaTeX, use the installed CLI's `--crop` PDF export when supported; inspect the complete diagram and its PDF page bounds before inclusion, because a default page export may clip wide diagrams. For an unchanged experimental panel, cite the original run artifact in 10. Name new diagnostic outputs with their experiment ID as a filename prefix, for example `results/figures/E001_loss.png`. Do not fabricate scientific objects, causal links, quantitative values, or experimental outcomes for visual completeness.
 
 **Done when**: the requested asset and preview exist, any required editable source is available, or the user has explicitly requested a prompt-only handoff.
 
@@ -69,10 +73,10 @@ Before final production, verify the figure contract addresses:
 
 ## Output
 
-- `results/figures/0X_xxx.md` — figure contract or prompt/reference pack when needed
+- figure-specific files directly under `results/figures/` and the project-root `figures.pptx` when arranging panels
 - editable vector/design source for structured figures
 - reviewable PNG/PDF/SVG export as appropriate
-- optional `results/figures/0X_material_*` assets with provenance
+- optional local materials or figure-specific notes when needed
 - corresponding entry in `docs/10_figure_report.md`
 
 ## References

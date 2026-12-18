@@ -1145,18 +1145,15 @@ def render_json_report(result: AuditResult) -> str:
             data["committee_score"] = committee_score
         if editor_verdict:
             data["committee_verdict"] = editor_verdict
+    if result.mode == "re-audit":
+        data["reaudit_data"] = result.reaudit_data
     return json.dumps(data, indent=2, ensure_ascii=False)
 
 
 def render_reaudit_report(result: AuditResult) -> str:
-    """Render a re-audit comparison report.
-
-    Shows which prior issues were addressed, partially addressed,
-    still present, and which new issues appeared.
-    """
+    """Render screening changes separately from evidence-based repair decisions."""
     lines: list[str] = []
     data = result.reaudit_data or {}
-    summary = data.get("summary", {})
     classifications = data.get("classifications", [])
     new_issues = data.get("new_issues", [])
 
@@ -1177,43 +1174,44 @@ def render_reaudit_report(result: AuditResult) -> str:
     lines.append("## Revision Summary")
     lines.append("")
     total_prior = data.get("prior_issue_count", 0)
-    fixed = summary.get("fully_addressed", 0)
-    partial = summary.get("partially_addressed", 0)
-    remaining = summary.get("not_addressed", 0)
-    new_count = summary.get("new", 0)
-    unverified = summary.get("unknown", 0)
-    lines.append("| Metric | Count |")
-    lines.append("|--------|-------|")
+    lines.append("| Observed finding | Count |")
+    lines.append("|---|---|")
     lines.append(f"| Prior issues | {total_prior} |")
-    lines.append(f"| Fully addressed | {fixed} |")
-    lines.append(f"| Partially addressed | {partial} |")
-    lines.append(f"| Not addressed | {remaining} |")
-    lines.append(f"| Unverified / not reported | {unverified} |")
-    lines.append(f"| New issues | {new_count} |")
+    for change in ("INCREASED", "UNCHANGED", "DECREASED", "UNRANKED", "NOT_REPORTED"):
+        count = sum(c.get("severity_change") == change for c in classifications)
+        if count:
+            lines.append(f"| {change} | {count} |")
+    lines.append(f"| Unmatched current findings | {len(new_issues)} |")
     lines.append("")
 
-    lines.append("Closure requires the actual repair and comparable review coverage; a missing finding remains UNKNOWN.")
+    if total_prior:
+        lines.append("Each prior finding requires verification against the actual revision, evidence and review coverage. "
+                     "Legacy codes describe screening results only. PARTIALLY_ADDRESSED indicates lower severity, "
+                     "NOT_ADDRESSED indicates equal or higher severity, and UNKNOWN indicates no match or no comparable grade.")
+    else:
+        lines.append("No prior issue was read. Check the baseline and its coverage before drawing conclusions.")
     lines.append("")
 
     # Prior issue verification
     if classifications:
         lines.append("---")
         lines.append("")
-        lines.append("## Prior Issue Verification")
+        lines.append("## Prior issues to verify")
         lines.append("")
         lines.append(
-            "| # | root_cause_key | Module | Prior Severity | Status | Current | Message |"
+            "| # | root_cause_key | Module | Prior | Current | Change | Legacy code | Prior finding | Possible match |"
         )
-        lines.append("|---|----------------|--------|---------------|--------|---------|---------|")
+        lines.append("|---|---|---|---|---|---|---|---|---|")
         for idx, c in enumerate(classifications, 1):
             cur_sev = c.get("current_severity") or "\u2014"
             root_cause = c.get("root_cause_key") or "root cause unavailable"
-            msg = c["prior_message"]
-            if len(msg) > 80:
-                msg = msg[:77] + "..."
+            prior = c["prior_message"].replace("|", r"\|").replace("\n", " ")
+            current = (c.get("current_message") or "—").replace("|", r"\|").replace("\n", " ")
+            if c.get("current_line"):
+                current = f"Line {c['current_line']}: {current}"
             lines.append(
                 f"| {idx} | {root_cause} | {c['prior_module']} | {c['prior_severity']} "
-                f"| {c['status']} | {cur_sev} | {msg} |"
+                f"| {cur_sev} | {c.get('severity_change', 'UNKNOWN')} | {c['status']} | {prior} | {current} |"
             )
         lines.append("")
 
@@ -1221,7 +1219,7 @@ def render_reaudit_report(result: AuditResult) -> str:
     if new_issues:
         lines.append("---")
         lines.append("")
-        lines.append("## New Issues (not in previous report)")
+        lines.append("## Unmatched current findings")
         lines.append("")
         lines.append("| # | Module | Line | Severity | Issue |")
         lines.append("|---|--------|------|----------|-------|")
@@ -1230,34 +1228,7 @@ def render_reaudit_report(result: AuditResult) -> str:
             lines.append(f"| {idx} | {ni['module']} | {loc} | {ni['severity']} | {ni['message']} |")
         lines.append("")
 
-    # Current scores
-    scores = calculate_scores(result.issues)
-    overall = scores.get("overall", 6.0)
-    lines.append("---")
-    lines.append("")
-    lines.append("## Current Scores")
-    lines.append("")
-    lines.append("| Dimension | Score |")
-    lines.append("|-----------|-------|")
-    for dim in ("quality", "clarity", "significance", "originality"):
-        lines.append(f"| {dim.title()} | {scores.get(dim, 6.0):.1f} / 6.0 |")
-    lines.append(f"| **Overall** | **{overall:.2f} / 6.0** |")
-    lines.append("")
-
-    # Recommendation
-    lines.append("---")
-    lines.append("")
-    if remaining == 0 and new_count == 0:
-        lines.append("*All prior issues resolved and no new issues found. Ready for next step.*")
-    elif remaining == 0:
-        lines.append(
-            f"*All prior issues resolved, but {new_count} new issue(s) detected. "
-            f"Review new issues before proceeding.*"
-        )
-    else:
-        lines.append(
-            f"*{remaining} prior issue(s) still unresolved. Continue revision and re-run audit.*"
-        )
+    lines.append("Check the original and current locations before recording a repair, regression or new issue.")
     lines.append("")
 
     return "\n".join(lines)

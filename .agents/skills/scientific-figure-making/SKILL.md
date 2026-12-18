@@ -7,8 +7,6 @@ description: "Create publication figures from data with claim-aware charts, hone
 
 Choose what the figure must establish before drawing it. A polished plot that answers the wrong question or hides uncertainty is a failed figure.
 
-For complex multi-panel PDF exports, use the optional final-layout check in `scripts/check_figure.py`. Inspect the indicated locations on the final page at publication size and record the disposition in 10.
-
 ## Scope
 
 Use for reproducible quantitative figures such as lines, scatter plots, grouped comparisons, distributions, box/violin/point plots, heatmaps, error bars, and multi-panel layouts.
@@ -38,6 +36,11 @@ When sample size is small or distribution shape matters, show observations or di
 
 ### 4. Apply venue and project style
 
+When a reference figure is supplied for style transfer, use the optional
+`$figmirror` adapter if installed; otherwise apply the same separation of style
+from data within this workflow. Its visual review does not replace the data,
+scale and uncertainty checks below.
+
 Check the target venue's current dimensions, font, line-art, color, and export requirements. Preserve an established accessible project style when present. Otherwise choose a restrained, colorblind-aware palette with redundant encodings such as markers, line styles, hatching, or direct labels.
 
 Do not impose universal colors for “proposed,” “baseline,” or “improvement.” Semantic mappings must fit the figure and remain consistent within the manuscript.
@@ -46,7 +49,7 @@ Do not impose universal colors for “proposed,” “baseline,” or “improve
 
 ### 5. Draw from recorded data
 
-Use `references/plot_recipes.md` only for the selected chart. Keep plotting code beside the exported figure or in the project's documented figure source location. Captions state the uncertainty definition, sample size or analysis unit when material, and any transformations or exclusions.
+Use `references/plot_recipes.md` only for the selected chart. Keep new plotting code, exports and necessary checks directly in `results/figures/`. Use one stable stem such as `comparison.py`, `comparison.pdf` and `comparison.png`. Keep the folder flat. Reference verified input cells or raw measurements by their actual paths. Prefix new run diagnostics and raw curves with the experiment ID, for example `results/figures/E001_loss.png`. Reference an unchanged run output at its recorded location in 10. Preserve explicit project locations. When assembling panels in the project-root `figures.pptx`, retain the original plotted geometry and keep its code alongside the individual export. Captions state the uncertainty definition, sample size or analysis unit when material, and any transformations or exclusions.
 
 Scales must support an honest comparison:
 
@@ -56,13 +59,17 @@ Scales must support an honest comparison:
 
 ### 6. Verify visually and programmatically
 
-While the plotting code still holds the Matplotlib Figure, call `visual_qa.audit_layout(fig)` for glyph, clipping, and tick-overlap checks. Render a preview and inspect it against `references/visual_review.md`. The `scripts/visual_qa.py <file> --preview ...` CLI only renders an existing file; it does not run the Figure layout audit. Check clipping, overlap, missing glyphs, tick/label meaning, panel alignment, legend obstruction, grayscale interpretation, and whether the visual takeaway matches the source data.
+For style-only edits, compare live objects before and after with `scripts/plot_guard.py`. Use named styles and millimetre panel checks where relevant. For recurring builds without equivalent tracking, use `scripts/figure_links.py check` before re-recording verified outputs. Apply only confirmed venue requirements from 02 with `check_figure.py --rule`. See the publication checklist for usage.
+
+While the plotting code still holds the Matplotlib Figure, call `visual_qa.audit_layout(fig)` for glyph, clipping, and tick-overlap checks. Render a preview and inspect it against `references/visual_review.md`. Use `scripts/visual_qa.py <file> --preview ...` for an explicitly requested file preview and `audit_layout(fig)` for the in-memory Figure check. Check clipping, overlap, missing glyphs, tick/label meaning, panel alignment, legend obstruction, grayscale interpretation, and whether the visual takeaway matches the source data.
 
 Apply up to two bounded automatic repair passes for layout or rendering defects. If the scientific encoding or interpretation remains disputed, stop and report the decision rather than repeatedly restyling it.
 
 ### 7. Export and audit
 
-Prefer vector output for line art and use the venue-required raster format and resolution for images. Run `scripts/check_figure.py --strict` for supported file checks. Strict exits 2 for FAIL and 3 for UNKNOWN (required checks not completed); exit 0 may include WARN and does not certify visual or full venue compliance. See `references/publication_checklist.md` for format coverage and export versus display dimensions. Re-check the figure at its actual manuscript display size after inclusion; scaling a vector graphic is allowed, but unreadable text or altered visual hierarchy is not.
+Select the formats needed for the current deliverable. Prefer vector output for line art and use the venue-required raster format and resolution for images. Run `scripts/check_figure.py --strict` for supported file checks. Strict exits 2 for FAIL and 3 for UNKNOWN (required checks not completed); exit 0 may include WARN and does not certify visual or full venue compliance. For key, composite or scaled PDFs, add `--pdf-layout` and supply the actual `--display-width-in` when known. Review type, strokes, marker collisions and panel alignment at print size. For alternative placements in a trusted LaTeX draft, use `preview_figure.py` on a temporary copy. See [publication_checklist.md](references/publication_checklist.md) for coverage and reporting.
+
+When the paper uses PPT for multi-panel composition, keep the quantitative plot generated by Python or the project's established scientific plotting code. Import its verified vector or adequate-resolution raster export as a panel; PPT may arrange panels and add external labels, but must not replace data geometry with AI-generated or manually traced curves. Preserve aspect ratio, units, scales, uncertainty, panel-source mapping and editable plotting code. Verify the final composed PDF at manuscript size as well as the original plot. An imported plot panel need not become a native PPT chart to remain reproducible.
 
 ## Completion contract
 
@@ -93,8 +100,9 @@ A figure is complete only when:
 - `visual_qa.py`: file preview CLI; `audit_layout(fig)` for in-memory Figure layout audit
 - `export_figure.py`: multi-format export and grayscale preview
 - `check_figure.py`: strict output audit
+- `preview_figure.py`: optional page comparison with latexmk, PyMuPDF and Pillow
 - `layout_tools.py`: reusable layout helpers
 
 ## Dependencies
 
-Use the existing project environment. See `requirements.txt` for core packages and optional features. XLSX profiling needs `openpyxl`; legacy XLS needs `xlrd`. PDF file audits need `pypdf` (or compatible `PyPDF2`); saved-PDF preview rendering needs `PyMuPDF`. Missing a dependency blocks only that feature and must be reported as incomplete, not passed. Do not install packages without the relevant authorization.
+Use the existing project environment. See `requirements.txt` for core packages and optional features. XLSX profiling needs `openpyxl`; legacy XLS needs `xlrd`. PDF structure and font audits need `pypdf` (or compatible `PyPDF2`); saved-PDF preview and the optional geometry inspection use `PyMuPDF`. Missing a dependency blocks only that feature and must be reported as incomplete, not passed. Do not install packages without the relevant authorization.

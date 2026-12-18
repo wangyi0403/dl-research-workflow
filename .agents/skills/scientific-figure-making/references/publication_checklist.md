@@ -42,13 +42,13 @@
 ## 文件审计与最终验收
 
 ```bash
-python scripts/check_figure.py figs/*.pdf \
+python .agents/skills/scientific-figure-making/scripts/check_figure.py results/figures/01_line.pdf \
     --width-in 3.5 --height-in 2.625 --strict
-python scripts/check_figure.py figs/*.png \
+python .agents/skills/scientific-figure-making/scripts/check_figure.py results/figures/01_line.png \
     --min-dpi 300 --width-in 3.5 --height-in 2.625 --strict
 ```
 
-参数仅是示例，应按实际要求调整。文件检查状态：
+示例从项目根目录执行，按目标期刊要求替换文件和参数。文件检查状态：
 
 | 状态 | 含义 | strict 退出码 |
 |---|---|---|
@@ -59,4 +59,64 @@ python scripts/check_figure.py figs/*.png \
 
 多文件同时存在 FAIL 和 UNKNOWN 时返回 2。退出码 0 不表示整份清单或视觉 QA 已通过；不使用 `--strict` 时退出码也不能用于合规判定。
 
+### 按实际栏宽检查 PDF
+
+```bash
+python .agents/skills/scientific-figure-making/scripts/check_figure.py results/figures/plot.pdf --strict --display-width-in 3.4 --min-font-pt 7 --min-stroke-pt 0.4
+```
+
+`--display-width-in` 按最终放置宽度等比换算，自动开启 `--pdf-layout`。只给 `--pdf-layout` 时按原尺寸。上面的 `--width-in` 和 `--height-in` 仍检查 PDF 导出尺寸。字号按文字段统计，线宽取可解析描边的最小值。默认 7 和 0.4 PDF 点仅作提醒，按期刊要求调整。位置以原图 PDF 点表示。检查文字重叠、裁切、直线穿字和小型填充标记中心压字的候选位置。转曲文字、位图、复杂裁剪、非等比缩放和有意叠放须看实际页面。缺依赖或无可提取文字时记录检查缺口。
+
+### 比较候选图所在整页
+
+```bash
+python .agents/skills/scientific-figure-making/scripts/preview_figure.py --label fig:case results/figures/plot.pdf results/figures/alternative.pdf
+```
+
+从项目根目录运行，仅编译可信稿件。默认主稿 `paper/main.tex`，用 `--main article.tex` 指定文件名，分文件用 `--source sections/results.tex` 指定含图文件（均相对 `paper/`）。需要 latexmk、近期 LaTeX、PyMuPDF 与 Pillow。默认 pdfLaTeX，可选 `--engine xelatex` 或 `lualatex`。需要唯一标签、一个直接引用图片的 `figure` 或 `figure*`。原图与候选图同列即可比较。默认沿用放置参数；双栏稿可对单张候选加 `--span both` 比较单栏与跨栏，按各自行宽排版。
+
+同批候选共用一份 `paper/` 与 `results/figures/` 临时副本，各自单独编译，在 `tmp/figure-preview-*/` 输出整页 PNG 与多方案对照，终端按输入序号报告物理页、放置宽度与编译提示。等比无裁剪时可用报告宽度检查原图。核对题注、分页、正文引用和留白。多图浮动体、自定义宏、额外路径或特殊编译配置超出脚本范围时，用项目既有编译流程在副本中预览。
+
 在绘图脚本仍持有 Matplotlib Figure 时调用 `visual_qa.audit_layout(fig)` 检查缺字、越界与刻度重叠。`visual_qa.py <file> --preview ...` 仅渲染文件预览，不执行 Figure 布局审计。最后查看预览和稿件中的实际尺寸，对照源数据确认结论；在 `docs/10_figure_report.md` 记录文件审计、视觉检查、未完成项及适用例外。
+
+### 只改样式、重复出图与拼版
+
+在项目绘图进程中从本技能的 `scripts/` 导入 `plot_guard`。使用同一版数据，先保存改前检查结果，再比改后对象。已用项目绘图配置管理样式时保留该入口。
+
+```python
+import json
+from pathlib import Path
+from plot_guard import inspect_plot, panel_mm, style_series
+
+before, coverage = inspect_plot(fig)
+profile = json.loads(Path("resources/author-figure-style.json").read_text(encoding="utf-8-sig"))
+colors = profile["palette_presets"]["Google"]
+unused = style_series(fig, {"Model A": {"color": colors["blue"]}})
+for ax in fig.axes:
+    if ax.get_legend() is not None:
+        ax.legend()
+after, findings = inspect_plot(fig, before)
+print(coverage, unused, findings)
+```
+
+实际使用时在创建图例前套用样式，再按原参数生成图例。按显式系列名复用颜色，可从项目 `resources/author-figure-style.json` 的 `semantic_palette` 取值并补色号前缀。可选的 Google、Microsoft、Xiaomi 配色在 `palette_presets`，已经带有 # 前缀。多次运行可在项目 tmp 中用 JSON 暂存 before。核对数据、误差线、散点、柱、热图及坐标范围。标记大小也可能编码数据。FAIL 时先解释或修复差异，WARN 查图例、色条、基线和跨面板配色，UNKNOWN 回到源数据与实际画面。自定义图元、共享图例、双轴归属和统计含义另核。数据更新后重新建立基准。
+
+规则拼版用 `panel_mm(fig, 170, rows=[[0,1]], gap_mm=2, labels=["(a)","(b)"])` 返回毫米边界和提示。编号从 0 开始，按图中轴的创建顺序，行检查上下边，列用 `columns` 检查左右边。以完整画布等比放置为前提。紧裁、PPT 拼版和最终 PDF 另按实际边界核对。
+
+### 已核验的期刊硬要求
+
+02 表的“对象与限制”中可直接写 `fig:{"formats":["pdf"],"max_width_mm":90,"min_font_pt":8,"min_stroke_pt":0.4}`。示例数值仅演示语法。保留来源、日期、适用性，只填该图实际适用的明确要求。单栏、跨栏、照片和线条图条件不同则分行，选对应 ID。示例 `check_figure.py plot.pdf --strict --rule J1 --display-width-in 3.4`。独立位图用 `fig:{"formats":["tif","tiff"],"min_dpi":600}` 并给实际 `--width-in` 和 `--height-in`。脚本读取所选行，不联网。PDF 内嵌图片沿用 paper-audit 的 `visual_check.py --min-dpi`，混合图按面板核对。其他要求按 02 实看。
+
+### 重跑时定位旧图
+
+仅在反复更新、混合拼版且没有等效依赖管理时，从项目根调用本技能的 `scripts/figure_links.py`。每次实际生成并核验后按顺序登记，首个路径是产物，后接该产物的全部直接输入。示例省略脚本目录。
+
+```bash
+python figure_links.py record results/figures/a.pdf results/tables/summary.csv results/figures/a.py
+python figure_links.py record figures.pptx results/figures/a.pdf results/figures/b.pdf
+python figure_links.py record results/figures/pair.pdf figures.pptx
+python figure_links.py record paper/build/main.pdf results/figures/pair.pdf paper/main.tex --fls paper/build/main.fls
+python figure_links.py check --output paper/build/main.pdf
+```
+
+对每个受影响的拼版列全输入，PPT 按文件检查，页码仍查 10。论文登记加入实际分文件及其他输入，配套同次编译的 recorder 日志可核对列出的图片和输出路径。项目内相对路径，登记会替换该产物在 `results/figures/figure-links.json` 的输入与 SHA-256，其他记录保留。先 check，沿上游逐项复核再登记，禁止仅为清除提示重录。多个目标可重复给出 --output，共用的输入只读取一次。省略 --output 查全部。paper-audit 的 gate 只对已登记成图链中的当前主稿或 PDF 自动复核相关输出。临时编译目录会被清理时只登记稳定交付的 PDF。0 表示已登记字节相符，2 表示受影响，3 表示覆盖不足或登记失败。此检查无法证明最初绑定正确或检测未登记的依赖。

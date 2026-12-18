@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "purpose": "Self-contained scientific-figure style defaults; adapt to the current figure, project and final display size.",
+  "font": "Arial",
+  "math_font_when_needed": "Cambria Math",
+  "palette_presets": {
+    "Google": {"blue": "#5586F5", "green": "#47A74F", "yellow": "#F4BC00", "red": "#E04639", "light_gray": "#929292", "dark_gray": "#787878"},
+    "Microsoft": {"blue": "#3E9FEF", "red": "#E74D23", "green": "#80B800", "yellow": "#F7B700", "olive": "#9A7D28", "gray": "#6A7279"},
+    "Xiaomi": {"orange": "#F4690E", "coral": "#ED524F", "teal": "#43A69A", "blue": "#3957B6", "brown_gray": "#5E5750", "dark_red": "#5A1616"}
+  },
+  "semantic_palette": {
+    "primary_flow": "5486F5",
+    "contrast_branch": "E0453A",
+    "green_branch": "47A74E",
+    "transfer_green": "80B800",
+    "secondary_operation": "41A69A",
+    "neutral": "595959"
+  },
+  "feature_gradient": {
+    "colors": [
+      "C9DAF8",
+      "DE87F1"
+    ],
+    "angle_degrees": 225
+  },
+  "construction": {
+    "encoders": "Tapered trapezoid/truncated block when scientifically appropriate",
+    "features": "Layered matrices or stacked feature slabs",
+    "relations": "Directed connectors with visible branch ownership; dashed relations have explicit meaning",
+    "groups": "Lightly tinted semantic regions with blue outlines",
+    "labels": "Arial, dimensional labels adjacent to represented tensors/outputs",
+    "effects": "Purposeful gradients and layering; keep scientific relationships readable"
+  },
+  "line_widths_pt": [
+    0.75,
+    1.0,
+    1.25,
+    1.5,
+    2.0
+  ],
+  "usage": "Use these parameters directly as an adjustable style profile. Keep terminology, palette roles, typography and geometry consistent across related figures. Choose canvas proportions for the actual content and scale text and lines for final manuscript display. Scientific objects and relationships come from the current study."
+}

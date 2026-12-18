@@ -79,9 +79,10 @@ def render_value(raw, display, places):
 def expected(paper, bindings):
     tables = {}
     hashes = {}
+    selected = {}
     commands = []
     for name, rule in sorted(bindings.items()):
-        if not NAME.fullmatch(name) or not isinstance(rule, dict) or set(rule) != {"table", "where", "column", "display", "decimals"}:
+        if not NAME.fullmatch(name) or not isinstance(rule, dict) or set(rule) - {"same_as"} != {"table", "where", "column", "display", "decimals"}:
             raise ValueError(f"Invalid binding name or fields: {name}")
         path = local_path(paper.parent / "results/tables", rule["table"])
         if path.suffix.lower() != ".csv":
@@ -98,11 +99,28 @@ def expected(paper, bindings):
         matches = [row for row in rows if all(row[k] == v for k, v in where.items())]
         if len(matches) != 1:
             raise ValueError(f"{name}: selector matched {len(matches)} rows; expected one")
+        selected[name] = matches[0]
         try:
             value = render_value(matches[0][column], rule["display"], rule["decimals"])
         except (ValueError, InvalidOperation) as exc:
             raise ValueError(f"{name}: invalid numeric value or display settings ({exc})") from exc
         commands.append(r"\newcommand{\ResearchValue" + name + "}{" + value + "}")
+    # Compare only explicitly shared dimensions, even across separate CSV files.
+    for name, rule in bindings.items():
+        if "same_as" not in rule:
+            continue
+        peers = rule["same_as"]
+        if not isinstance(peers, dict) or not peers:
+            raise ValueError(f"{name}: same_as requires another binding and shared columns")
+        for peer, keys in peers.items():
+            if (peer not in selected or peer == name or not isinstance(keys, list) or not keys
+                    or not all(isinstance(k, str) and k.strip() for k in keys)):
+                raise ValueError(f"{name}: invalid same_as binding or columns for {peer}")
+            for key in keys:
+                left = selected[name].get(key, "")
+                right = selected[peer].get(key, "")
+                if not left.strip() or not right.strip() or left != right:
+                    raise ValueError(f"{name} and {peer}: missing or inconsistent shared column {key}")
     identity = json.dumps([bindings, hashes], sort_keys=True, separators=(",", ":")).encode()
     stamp = hashlib.sha256(identity).hexdigest()
     return "\n".join([MARKER, "% Inputs SHA-256: " + stamp, *commands, ""])

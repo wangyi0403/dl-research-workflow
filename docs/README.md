@@ -21,10 +21,10 @@
 | [08_analysis.md](08_analysis.md) | 结果、不确定性、失败案例、稳健性和 Claim 状态 |
 | [09_paper_plan.md](09_paper_plan.md) | 论文类型、叙事轴、证据位置、图表和局限 |
 | [10_figure_report.md](10_figure_report.md) | 图表来源、叙事角色、视觉 QA 和一致性检查 |
-| [11_pre_submission_audit.md](11_pre_submission_audit.md) | 引文、数值、局限、披露和可编译性审查 |
+| [11_pre_submission_audit.md](11_pre_submission_audit.md) | 引文、数值、局限、披露和编译或渲染核验 |
 | [12_release_readiness.md](12_release_readiness.md) | 本地发布就绪、许可、脱敏、复现和校验和清单 |
 
-复现单篇论文时，可在 `docs/reproduction/<paper-key>/` 增加带证据标签的复现契约；它不改变模板的 18 个核心 Skill。
+复现已发表的结果时，统一在 [05 实验计划](05_experiment_plan.md#复现契约) 记录目标、版本与验收标准。
 
 阶段报告统一放在这里；深度审查临时工作区放在 `paper/review_workspace/`，不要另建顶层 `reports/` 或 `artifacts/`。
 
@@ -40,12 +40,15 @@
 | 项目章节字数、图表目标与实际 | 09_paper_plan.md | 10、11 引用唯一预算表，不另设配额 |
 | 当前阶段、下一步、授权范围 | 00_start.md | 链接状态，不另写平行交接表 |
 | 数据许可、允许用途、访问与发布约束 | 00_start.md | 01、05、12 以 Dataset ID 和授权引用关联，不复制权限决定 |
-| 数据来源、版本、哈希、划分与变换 | 01_data_analysis.md | 00 只链接；05 以 Dataset ID / Split ID 引用已审计划分 |
+| 参考文献原文、来源与版本 | `../literature/` | 00 确定本稿目录，03 记录阅读和支持位置，11 核对正文引文。`../paper/` 保留引用条目及编译文件 |
+| 数据准备代码与使用方法 | [data/README.md](../data/README.md) 与 `data/prepare.py` | 01 记录版本、输入和变换，训练时的处理随实验代码 |
+| 论文图源、代码与拼图 | [results/figures/](../results/figures/README.md) 和项目根 `figures.pptx` | 09 规划，10 记录来源、页码和导出；同名文件平放 |
+| 研究数据的来源、版本、哈希、划分与变换 | 01_data_analysis.md、`../data/` | 00 只链接；05 以 Dataset ID / Split ID 引用已审计划分 |
 | 训练/验证/测试使用、模型选择与比较协议 | 05_experiment_plan.md | 06 定义结果呈现；07 记录偏离；08 核验实际执行 |
 | Evidence / Claim 身份与当前状态 | 03_idea_report.md | 通过 ID 引用；08 保存处置依据并回填 03 |
 | 方法机制与 Chain ID | 04_methodology.md | 05 设计检验，09 安排叙事，不重复定义机制 |
 | 单次运行台账与原始状态 | ../experiments/registry/experiments.csv，通过 state_path 引用对应 state.json | CSV 统一登记，运行器保存原始进程/产物事实；07 的运行字段是派生绑定，冲突先核对实际进程/state.json 再修复台账；08 以实验 ID 关联 |
-| 汇总指标与数值 | ../results/data/ 及可运行汇总脚本 | 06 定义表结构和引用，08 解释，不手工维护多套数值 |
+| 运行读数与汇总指标 | `../results/data/` 存单次运行的结构化输出，`../results/tables/` 存汇总表及稿件绑定的最终 CSV | 06 记录来源、汇总脚本与显示规则，08 解释结果 |
 | Gate 详细结论与版本 | A:03、B:05、C:08、D:09、E:10、F:11 | 00 只链接；按 WORKFLOW 的依赖变更规则重验受影响的 A–F |
 | 深审问题与修订闭环 | ../paper/review_notes.md（Stage 5 时生成） | 11 记录修订后完整性检查，12 链接最终审阅版本 |
 

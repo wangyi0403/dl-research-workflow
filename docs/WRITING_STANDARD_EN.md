@@ -16,7 +16,7 @@ venue requirements in 02, figure checks in 10 and manuscript verification in 11.
 | Data and experimental setup | Data/splits, baselines, protocol and statistical design | 2,400–4,000 |
 | Experimental results | Main comparisons, findings and uncertainty | 800–1,200 |
 | In-depth analysis and discussion | Ablations, interpretation, robustness, efficiency and limits | 1,400–1,800 |
-| Conclusion | Answer, insight, applications and follow-up tests | 200–350 |
+| Conclusion | Answer, insight, applications and any warranted next tests | 200–350 |
 
 These are planning ranges, not journal rules or quotas to fill. Adapt them to the
 study and its venue; keep an approved existing structure. Do not add experiments
@@ -25,6 +25,8 @@ artifact version and justified deviations. Body counts exclude abstracts, captio
 tables, references, equations and other separately budgeted material.
 
 ## Build the argument before polishing
+
+When borrowing an argument from an exemplar, locate the passage and check that this study has the evidence that made the inference possible. An internal split cannot support a cross-site claim. After substantive edits or translation, compare the inferred population, baseline, conditions and causal strength against record 09. Keep discriminating predictions and verified counterevidence. Recheck linked outputs when a claim changes.
 
 State the intended scientific answer, comparison, conditions and decisive evidence.
 Map supporting claims to figures, tables, sources and manuscript positions. A method,
@@ -79,8 +81,8 @@ scientific explanation belongs in nearby prose or venue-required notes.
 - Abstracts give precise names and explain the method rather than rely on a framework name.
 - Use consistent article self-reference and terminology; venue guidance overrides defaults.
 - Choose tense by completed actions, established facts and current interpretation.
-- Conclusions include the research answer, useful insight and study-specific follow-up tests.
-- Verify references, numbers, declarations and compilation against the actual final source.
+- Conclusions state the answer and its implications. Include follow-up tests only if planned or requested by the author or venue.
+- Verify references, numbers, declarations and the compiled or rendered artifact against the actual final source.
 
 The default draft route is Chinese review followed by English LaTeX; a project or
 venue can choose another language or format. AI detector scores are not a writing

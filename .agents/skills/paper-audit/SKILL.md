@@ -9,6 +9,8 @@ Review an existing manuscript against its intended contribution, evidence and co
 
 For manuscripts with CSV-bound results, run `scripts/bind_result_values.py write|check --project .`. Gate mode rejects stale bound values. For multi-file TeX, use the main file and compare the extracted results with the rendered PDF.
 
+Use `scripts/revision.py` for selective comparisons, annotation mapping and reply verification. See [revision checks](references/AUDIT_GUIDE.md#revision-checks).
+
 ## Modes
 
 | Intent | Mode | Result |
@@ -16,14 +18,18 @@ For manuscripts with CSV-bound results, run `scripts/bind_result_values.py write
 | Fast integrity/readiness screen | `quick-audit` | Script findings and explicit check-execution status |
 | Reviewer-style critique | `deep-review` | Prepared evidence workspace, reviewer findings and revision priorities |
 | Automated blocker check | `gate` | PASS/FAIL/UNKNOWN for the script/checklist scope; scientific and author decisions remain separate |
-| Compare a revision with prior findings | `re-audit` | Addressed, partial, unresolved and new issues |
+| Compare a revision with prior findings | `re-audit` | Severity changes, unmatched findings and checks needed to verify repairs |
 | Precheck before prose work | `polish` | Diagnostic handoff; no manuscript rewrite |
 
 Aliases `self-check` and `review` map to `quick-audit` and `deep-review`. Use the user's language for review text; preserve manuscript quotes verbatim. For a narrow requested dimension, choose `--focus editor|theory|literature|methodology|logic`; otherwise review the material risks across the manuscript.
 
 ## Runtime and invocation
 
+For a DOCX or Markdown citation screen or a Word revision comparison, use the read-only `python -B <skill-dir>/scripts/screen_manuscript.py CLEAN [--tracked TRACKED.docx] [--response REPLY]`. It compares normalized main-body paragraphs after common insert/delete/move revisions and checks explicitly marked revised excerpts. Clean and tracked files must be distinct. Report unparsed formats and any missing coverage, then verify the actual claim, document parts, revised figures, equations, response promises and rendering using the appropriate tools. See [screening scope](references/AUDIT_GUIDE.md#word-and-markdown-screening). Continue substantive review when requested.
+
 Use the existing project Python, normally `python -B`, with the resolved Skill directory; do not require `uv` or install a new environment merely to run checks.
+
+Use the main audit CLI for LaTeX, Typst or PDF input in its supported modes.
 
 ```text
 python -B <skill-dir>/scripts/audit.py <paper> --mode quick-audit --format json --output <local-result.json>
@@ -32,11 +38,11 @@ python -B <skill-dir>/scripts/audit.py <paper> --mode gate --format json
 python -B <skill-dir>/scripts/audit.py <paper> --mode re-audit --previous-report <prior-result>
 ```
 
-AgentHub installation resolves this Skill's parser and English checks into `.agenthub/runtime/latex-paper-en/scripts/`. The support bundle is not a discoverable Skill. An installed sibling `latex-paper-en` is also a supported resolver path. Missing format-specific checks are recorded as `skipped`, not passed. Do not search or alter global Skill directories.
+The project initializer deploys this Skill's parser and English checks into `.agenthub/runtime/latex-paper-en/scripts/`. The support bundle is not a discoverable Skill. An installed sibling `latex-paper-en` is also a supported resolver path. Missing format-specific checks are recorded as `skipped`, not passed. Do not search or alter global Skill directories.
 
 Exit 0 means the requested script completed without detected blockers, not scientific acceptance. In gate mode the exit code agrees with PASS (0), FAIL (1), or incomplete checks (2). Runtime failures return 2; they must not be described as clean checks. `check_runs` preserves coverage. Offline bibliography checks resolve actual `.bib` files, includes or inline bibliographies; they do not verify that an original source supports a scientific claim. Use `citation-verification` for that task.
 
-Online bibliography/literature flags are optional and require the current authorized external scope. Never fabricate sources or use an unavailable third-party model.
+External lookups require authorization. The default bundle checks references offline. `--online` requests an optional lookup only for BibTeX entries lacking both DOI and URL. An unavailable helper, no eligible entries or unresolved matches leave coverage incomplete. Inspect `check_runs` and verify metadata through an authorized source. Confirm scientific support in the original text separately.
 
 ## Deep review
 
@@ -72,4 +78,4 @@ Repeated preparation of identical inputs reuses the workspace and preserves revi
 
 `final_issues.json` is the authoritative consolidated finding set; `comments/` preserves reviewer inputs, `review_status.json` records completion, and `committee/consensus.md` records actual judgment. Use `audit.py --report-style ... --output ...` for one immediate report, or the workspace renderer after reviewer findings are consolidated. Roadmaps derive from current findings during rendering. Exported reports are snapshots and must be explicitly regenerated after findings change; never read them back as current findings. Return only the concise findings needed by the user's request.
 
-For full lane coverage, read `references/REVIEW_LANE_GUIDE.md` and `SUBAGENT_TEMPLATES.md`. For re-audit comparison, use `scripts/diff_review_issues.py`; for an explicit response-to-reviewers task consult `references/cover_letter_and_rebuttal.md`. Never label a screening-only result as a completed deep review.
+For full lane coverage, read `references/REVIEW_LANE_GUIDE.md` and `SUBAGENT_TEMPLATES.md`. For two consolidated issue bundles use `scripts/diff_review_issues.py`. [Re-audit guidance](references/AUDIT_GUIDE.md#repair-and-re-audit) explains the screening codes. Check the revision and supporting evidence before recording a repair or regression in `paper/review_notes.md`. For an explicit response-to-reviewers task consult `references/cover_letter_and_rebuttal.md`. Never label a screening-only result as a completed deep review.

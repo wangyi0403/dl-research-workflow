@@ -15,13 +15,17 @@ Assess whether a research stage has enough reliable evidence and complete artifa
 | B | Stage 1E | Claim-driven experiment design | `docs/03_idea_report.md` through `docs/06_result_tables.md` |
 | C | Stage 2C | Protocol integrity, results, and permissible claims | `docs/06_result_tables.md`, `docs/07_experiment_tracker.md`, `docs/08_analysis.md` |
 | D | Stage 3A | Narrative and evidence placement | `docs/09_paper_plan.md` |
-| E | Stage 3B | Figure/table truthfulness, completeness, and consistency | `results/figures/`, `results/tables/`, `docs/10_figure_report.md` |
+| E | Stage 3B | Figure/table truthfulness, completeness, and consistency | `docs/10_figure_report.md`, `results/figures/`, `results/tables/` and referenced run outputs |
 | F | Stage 4 end | Citation, numerical, manuscript, and submission readiness | `paper/main.*`, `docs/11_pre_submission_audit.md` |
+
+Use the route in 00 and WORKFLOW. For a review, Gate B checks the applicable search, selection, extraction and synthesis protocol. Gate C checks the resulting evidence. Require training records only for training and run records only for actual computation. Assess historical results through 06 without inventing original run records. Explain why a check does not apply.
+
+For E, separate factual review from design preferences and check changed figure inputs. For F, reuse valid checks in 10, inspect linked outputs and check changed claims and responses in 11.
 
 ## Review strategy
 
 - Use a focused reviewer or deterministic check for a narrow, low-risk checkpoint.
-- Use multiple independent local perspectives for important gates, ambiguous evidence, or cross-disciplinary claims. Select only roles that address a real risk; five roles are not mandatory for every gate.
+- For important gates or ambiguous evidence, select review perspectives that address distinct risks. Match the available tools and authorization. Multiple roles performed by the same reviewer do not establish independent verification.
 - Give reviewers the artifact and rubric without the expected conclusion or other reviewers' answers. Merge findings only after independent review.
 - Preserve a justified singleton or minority finding. The final decision follows evidence and blockers, not majority vote.
 - Use an actually available external model when explicitly requested or covered by existing project authorization for the same purpose, data scope, and cost boundary. Reuse that authorization across gates; obtain authorization only for missing or changed scope. Minimize or de-identify supplied material. Treat the result as a second opinion, never as scientific evidence.
@@ -47,7 +51,7 @@ Record each material criterion or finding with:
 Check the relevant items rather than mechanically ticking all of them:
 
 1. implementation does not match the described method;
-2. a number lacks a real experiment source;
+2. a number lacks its applicable experimental, primary-source or retrospectively audited evidence;
 3. the easiest test replaced the decisive test;
 4. a bug or data leak is being narrated as insight;
 5. a claimed method or analysis was not executed;
@@ -71,7 +75,7 @@ For generative/agent evaluations or engineering numerical/surrogate models, invo
 
 ### Gate C — Results and claims
 
-Check analysis unit, exclusions, protocol deviations, effect magnitude, uncertainty, failed/null runs, inconsistencies, and the link from Experiment ID to Claim ID. Statistical significance is not required for every study; use the comparison rule appropriate to the design.
+Check analysis unit, exclusions, protocol deviations, effect magnitude, uncertainty, failed/null runs, inconsistencies, and the link from each claim to its applicable experiment or primary-source evidence. Statistical significance is not required for every study; use the comparison rule appropriate to the design.
 
 Route failure to protocol repair/rerun, design revision, claim weakening, more evidence, pivot, or rejection.
 
@@ -81,13 +85,13 @@ Check the central claim, reader questions, evidence location, transitions, close
 
 ### Gate E — Figures and tables
 
-Check that planned figures/tables exist, are traceable to data or a documented source, use honest scales and uncertainty, remain interpretable without color alone, match manuscript terminology, and pass programmatic plus visual QA. Preserve an established project palette unless it is misleading or inaccessible; do not impose universal role colors.
+Resolve assets from 10, including any slides used from `figures.pptx`, individual figure sources and the original paths of reused run diagnostics. For new figures, match sources and exports by stem directly in `results/figures/`. Check the exported figure in the manuscript. Check that planned figures/tables exist, are traceable to data or a documented source, use honest scales and uncertainty, remain interpretable without color alone, match manuscript terminology, and pass programmatic plus visual QA. Preserve an established project palette unless it is misleading or inaccessible; do not impose universal role colors.
 
 Conditional initial drafting requires verified scientific content, data and provenance. Record any deferred prose consistency check or non-decisive illustration finishing task, owner, permitted scope, and closure trigger in 10. Close all such tasks before Gate F passes.
 
 ### Gate F — Pre-submission
 
-Run `citation-verification` and `claim-numerics-audit`. Use `paper-audit` in `gate` mode for its automated blocker screen. A full `deep-review` belongs to the requested manuscript review stage; reuse that review rather than creating a second committee here. Read `check_runs` and `review_status`: exit 0, empty findings or a diagnostic score do not establish scientific acceptance, author consent, or completion of skipped checks. Confirm the target venue's current official guidance, compiled artifact, figure/table references, disclosures, and unresolved author decisions.
+Use `citation-verification` and `claim-numerics-audit` for the claims in scope. Follow 11 for format-specific coverage. For TeX, Typst or PDF, use `paper-audit` in `gate` mode and inspect `check_runs`. For Word or Markdown, use `paper-audit/scripts/screen_manuscript.py` and inspect the source and rendered version for anything outside that screen. Resolve skipped or uncovered material checks directly or mark them unknown. A clean screen cannot close a scientific issue. Reuse applicable reviews of this version and verify the current artifact, declarations, venue requirements and pending author decisions against 02 and 11.
 
 ## References
 

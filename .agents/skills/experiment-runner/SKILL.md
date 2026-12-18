@@ -17,7 +17,11 @@ explicitly authorized extension, not the default.
 - `docs/04_methodology.md` and `docs/03_idea_report.md` — method and claims;
 - project code, data contract, immutable configs, and environment description.
 
+Formal comparisons require Gate B. A bounded exploratory pilot or smoke may run earlier with the question/decision in 03 and the minimum protocol in 05: inputs and access boundary, exploratory purpose, metric/readout, expected outputs, resource ceiling and stop rule. Read only the applicable method and result records; do not require the not-yet-decided full method or experiment matrix. Use the same registry and new run IDs, link the observed evidence back to 03, and preserve test-exposure consequences for later confirmatory work.
+
 ## Execution contract
+
+Keep reusable dataset preparation in `data/`. Place model, training, evaluation and split-dependent transforms in `experiments/src/`. Keep launchers and aggregation commands thin in `experiments/scripts/`. For remote work, stage only authorized inputs independently of code. Record run paths in the registry. Put automatic diagnostic plots directly under `results/figures/` with the experiment ID in the filename. Preserve previously bound paths.
 
 ### 1. Discover
 

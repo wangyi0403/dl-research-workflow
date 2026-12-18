@@ -14,6 +14,8 @@ Verify each reference as both a bibliographic record and evidence for the senten
 5. For consequential sources, preserve the canonical identifier and version, retrieval date/route, exact support location, and local artifact/hash when one exists. Obsidian or another note system may link the record, but it does not replace the original source or verification status.
 6. Record results in `docs/11_pre_submission_audit.md` under “引文核验”; preserve uncertain entries for author decision.
 
+Reuse verified records on revision. Recheck changed metadata, citation contexts and affected claims. The revision diff can identify candidate keys.
+
 ## Rules
 
 - Prefer the canonical DOI/publisher record for final metadata; record preprint-versus-publication differences explicitly.

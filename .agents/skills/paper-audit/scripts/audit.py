@@ -16,6 +16,7 @@ from pathlib import Path
 
 from check_protocol import parse_script_output, output_status
 from detect_language import detect_language
+from diff_review_issues import compare_severity
 from parsers import get_parser
 from prepare_review_workspace import prepare_workspace
 from report_generator import (
@@ -1538,6 +1539,31 @@ def run_audit(
     tasks: list[tuple[str, Path, list[str]]] = []
     check_runs: list[dict] = []
 
+    # Only a full gate for a registered manuscript needs the optional figure chain.
+    index = PROJECT_ROOT / "results/figures/figure-links.json"
+    if canonical_mode == "gate" and path.is_relative_to(PROJECT_ROOT / "paper") and index.is_file():
+        checker = SKILLS_ROOT / "scientific-figure-making/scripts/figure_links.py"
+        try:
+            bindings = json.loads(index.read_text(encoding="utf-8"))
+            if not isinstance(bindings, dict) or not bindings:
+                raise ValueError("Invalid figure bindings")
+            name = path.relative_to(PROJECT_ROOT).as_posix()
+            targets = [out for out, entry in bindings.items() if out == name or
+                       (out.startswith("paper/") and name in entry["inputs"])]
+            if targets:
+                outputs = [f"--output={out}" for out in targets]
+                run = subprocess.run([sys.executable, "-B", "-X", "utf8", str(checker), "check", *outputs],
+                                     cwd=PROJECT_ROOT, capture_output=True, encoding="utf-8", timeout=90)
+                detail = (run.stdout or run.stderr).strip()[:1000]
+                if run.returncode and not (run.returncode == 2 and run.stdout.startswith("REVIEW ")):
+                    raise ValueError(detail or "Cannot verify figure bindings")
+                if run.returncode:
+                    all_issues.append(AuditIssue("FIGURE-LINKS", None, "Critical", "P0", detail))
+                check_runs.append({"check": "figure-links", "status": "findings" if run.returncode else "pass",
+                                   "detail": detail})
+        except (KeyError, TypeError, ValueError, OSError, subprocess.TimeoutExpired) as exc:
+            check_runs.append({"check": "figure-links", "status": "error", "detail": str(exc)})
+
     if tex:
         from bind_result_values import manuscript_check
         import csv
@@ -1788,6 +1814,19 @@ def _parse_previous_report(report_path: str) -> list[dict]:
     text = Path(report_path).read_text(encoding="utf-8")
     issues: list[dict] = []
 
+    # Read the current Markdown screen as well as legacy audit tables.
+    severity = None
+    for line in text.splitlines():
+        if line.startswith("## "):
+            heading = re.fullmatch(r"## (Critical|Major|Minor) findings", line)
+            severity = heading.group(1) if heading else None
+        match = re.fullmatch(r"- \[Script\] ([^:]+?)(?: \(line (\d+)\))?: (.+)", line)
+        if severity and match:
+            issues.append({
+                "module": match.group(1), "line": int(match.group(2)) if match.group(2) else None,
+                "severity": severity, "message": match.group(3), "match_strategy": "legacy_table",
+            })
+
     # Match issue table rows: | # | MODULE | line | Severity | Priority | message |
     table_row_re = re.compile(
         r"^\|\s*\d+\s*\|"  # Row number
@@ -1829,7 +1868,7 @@ def _parse_previous_report(report_path: str) -> list[dict]:
         issues.append(
             {
                 "module": "ROOT_CAUSE",
-                "severity": "Major",
+                "severity": "Unknown",
                 "message": match.group("message").strip(),
                 "line": None,
                 "root_cause_key": match.group("key").strip(),
@@ -1859,6 +1898,9 @@ def _load_previous_issue_bundle(report_path: str) -> list[dict]:
             payload = json.loads(candidate.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
             continue
+        if isinstance(payload, dict):
+            # A deep review's structured bundle is authoritative, even if empty.
+            payload = payload.get("issue_bundle", payload.get("issues", []))
         if not isinstance(payload, list):
             continue
         for item in payload:
@@ -1866,12 +1908,18 @@ def _load_previous_issue_bundle(report_path: str) -> list[dict]:
                 continue
             if item.get("type", "issue") == "suggestion":
                 continue
+            if item.get("module") and item.get("message"):
+                issues.append({
+                    "module": item["module"], "message": item["message"], "line": item.get("line"),
+                    "severity": item.get("severity") or "Unknown", "match_strategy": "legacy_table",
+                })
+                continue
             issues.append(
                 {
                     "module": str(
                         item.get("review_lane") or item.get("comment_type") or "REVIEW"
                     ).upper(),
-                    "severity": str(item.get("severity", "major")).capitalize(),
+                    "severity": str(item.get("severity") or "Unknown").capitalize(),
                     "message": item.get("title")
                     or item.get("explanation")
                     or item.get("quote")
@@ -1890,13 +1938,24 @@ def _load_previous_issue_bundle(report_path: str) -> list[dict]:
 def _collect_previous_issues(report_path: str) -> list[dict]:
     """Merge structured and markdown-derived prior issue records."""
     merged: list[dict] = []
-    seen: set[tuple[str, str, str]] = set()
-
-    for issue in _load_previous_issue_bundle(report_path) + _parse_previous_report(report_path):
+    seen: set[tuple] = set()
+    markdown = [] if Path(report_path).suffix.lower() == ".json" else _parse_previous_report(report_path)
+    # Never import unrelated review bundles next to an explicit automated screen.
+    screen = any(issue["match_strategy"] == "legacy_table" for issue in markdown)
+    if not markdown and Path(report_path).suffix.lower() != ".json":
+        with Path(report_path).open(encoding="utf-8") as report:
+            screen = report.readline().strip() in {"# Automated Manuscript Screen", "# Re-Audit Report"}
+    structured = [] if screen else _load_previous_issue_bundle(report_path)
+    structured_keys = {item.get("root_cause_key") for item in structured}
+    for issue in structured + markdown:
+        if issue.get("match_strategy") == "root_cause_summary" and issue.get("root_cause_key") in structured_keys:
+            continue
         key = (
             str(issue.get("root_cause_key", "")).strip(),
             str(issue.get("module", "")).strip(),
             str(issue.get("message", "")).strip(),
+            issue.get("line"),
+            issue.get("quote"),
         )
         if key in seen:
             continue
@@ -1913,78 +1972,27 @@ def _fuzzy_match_score(a: str, b: str) -> float:
     return SequenceMatcher(None, a.lower(), b.lower()).ratio()
 
 
-_SEVERITY_RANK: dict[str, int] = {"Critical": 3, "Major": 2, "Minor": 1}
-_MATCH_THRESHOLD: float = 0.6
-_REAUDIT_TOKEN_RE = re.compile(r"[a-z0-9]+")
-_REAUDIT_STOPWORDS = {
-    "the",
-    "and",
-    "for",
-    "with",
-    "that",
-    "this",
-    "from",
-    "into",
-    "over",
-    "under",
-    "more",
-    "than",
-    "across",
-    "while",
-    "would",
-    "could",
-    "should",
-    "issue",
-    "paper",
-    "method",
-    "results",
-}
-
-
-def _match_text_tokens(text: str) -> set[str]:
-    """Extract meaningful tokens for root-cause style matching."""
-    return {
-        token
-        for token in _REAUDIT_TOKEN_RE.findall(text.lower())
-        if len(token) >= 4 and token not in _REAUDIT_STOPWORDS
-    }
-
-
 def _match_threshold_for_prior(prior: dict) -> float:
-    strategy = prior.get("match_strategy")
-    if strategy == "legacy_table":
-        return _MATCH_THRESHOLD
-    if strategy == "root_cause_summary":
-        return 0.18
-    return 0.22
+    # A deep-review concern and an automated alert have no shared identifier.
+    # Require a near text match across these different review scopes.
+    return 0.6 if prior.get("match_strategy") == "legacy_table" else 0.8
 
 
 def _issue_match_score(prior: dict, fresh_issue: AuditIssue) -> float:
-    """Score how well a fresh issue matches a prior issue record."""
-    strategy = prior.get("match_strategy")
-    if strategy == "legacy_table" and prior.get("module") and fresh_issue.module != prior["module"]:
+    """Compare issue descriptions. A shared manuscript quote alone cannot identify a defect."""
+    if prior.get("match_strategy") == "legacy_table" and fresh_issue.module != prior.get("module"):
         return 0.0
 
-    prior_text_parts = [
-        str(prior.get("message", "")),
-        str(prior.get("title", "")),
-        str(prior.get("explanation", "")),
-        str(prior.get("quote", "")),
-        str(prior.get("root_cause_key", "")).replace("-", " "),
+    parts = [
+        prior.get("message"),
+        prior.get("title"),
+        prior.get("explanation"),
+        str(prior.get("root_cause_key") or "").replace("-", " "),
     ]
-    prior_text_parts = [part for part in prior_text_parts if part]
-    if not prior_text_parts:
-        return 0.0
-
-    fuzzy = max(_fuzzy_match_score(part, fresh_issue.message) for part in prior_text_parts)
-    prior_tokens = _match_text_tokens(" ".join(prior_text_parts))
-    fresh_tokens = _match_text_tokens(fresh_issue.message)
-    overlap = len(prior_tokens & fresh_tokens)
-    coverage = overlap / len(prior_tokens) if prior_tokens else 0.0
-    token_score = coverage + overlap * 0.08
-    module_bonus = 0.12 if prior.get("module") == fresh_issue.module else 0.0
-
-    return max(fuzzy + module_bonus, token_score + module_bonus)
+    return max(
+        (_fuzzy_match_score(str(part), fresh_issue.message) for part in parts if part),
+        default=0.0,
+    )
 
 
 def run_reaudit(
@@ -2000,15 +2008,12 @@ def run_reaudit(
 ) -> AuditResult:
     """Run a re-audit comparing current state against a previous report.
 
-    Runs a fresh quick-audit and classifies prior issues as:
-    - UNKNOWN: no matching finding; actual repair and comparable review coverage remain unverified
-    - PARTIALLY_ADDRESSED: Similar issue exists but with lower severity
-    - NOT_ADDRESSED: Same or worse issue still present
-    Also identifies NEW issues not in the previous report.
+    Match prior findings to a fresh quick-audit. Severity movements and
+    unmatched findings always require inspection of the revision and coverage.
 
     Args:
         file_path: Path to the document.
-        previous_report: Path to the previous audit report (Markdown).
+        previous_report: Path to the previous Markdown report or JSON findings.
         Other args: same as run_audit.
 
     Returns:
@@ -2041,6 +2046,7 @@ def run_reaudit(
     for prior in prior_issues:
         best_score = 0.0
         best_idx = -1
+        tied = False
 
         for idx, fresh_issue in enumerate(fresh.issues):
             if idx in matched_fresh_indices:
@@ -2049,40 +2055,27 @@ def run_reaudit(
             if score > best_score:
                 best_score = score
                 best_idx = idx
+                tied = False
+            elif score == best_score:
+                tied = True
 
-        if best_score >= _match_threshold_for_prior(prior) and best_idx >= 0:
+        matched = None
+        if not tied and best_score >= _match_threshold_for_prior(prior) and best_idx >= 0:
             matched_fresh_indices.add(best_idx)
             matched = fresh.issues[best_idx]
-            prior_rank = _SEVERITY_RANK.get(prior["severity"], 1)
-            fresh_rank = _SEVERITY_RANK.get(matched.severity, 1)
 
-            status = "PARTIALLY_ADDRESSED" if fresh_rank < prior_rank else "NOT_ADDRESSED"
-
-            classifications.append(
-                {
-                    "prior_module": prior["module"],
-                    "prior_severity": prior["severity"],
-                    "prior_message": prior["message"],
-                    "status": status,
-                    "current_severity": matched.severity,
-                    "current_message": matched.message,
-                    "root_cause_key": prior.get("root_cause_key", ""),
-                    "match_score": round(best_score, 2),
-                }
-            )
-        else:
-            classifications.append(
-                {
-                    "prior_module": prior["module"],
-                    "prior_severity": prior["severity"],
-                    "prior_message": prior["message"],
-                    "status": "UNKNOWN",
-                    "current_severity": None,
-                    "current_message": "Not reported by this screen; verify the actual repair and comparable review coverage.",
-                    "root_cause_key": prior.get("root_cause_key", ""),
-                    "match_score": round(best_score, 2),
-                }
-            )
+        current_severity = matched.severity if matched else None
+        classifications.append({
+            "prior_module": prior["module"],
+            "prior_severity": prior["severity"],
+            "prior_message": prior["message"],
+            "current_severity": current_severity,
+            "current_message": matched.message if matched else "No unambiguous match in this screen.",
+            "current_line": matched.line if matched else None,
+            "root_cause_key": prior.get("root_cause_key", ""),
+            "match_score": round(best_score, 2),
+            **compare_severity(prior["severity"], current_severity, matched=matched is not None),
+        })
 
     # Step 4: Identify NEW issues (unmatched in fresh audit)
     new_issues = [
@@ -2107,16 +2100,13 @@ def run_reaudit(
             "not_addressed": sum(1 for c in classifications if c["status"] == "NOT_ADDRESSED"),
             "unknown": sum(1 for c in classifications if c["status"] == "UNKNOWN"),
             "new": len(new_issues),
+            "verification_required": len(classifications),
         },
     }
 
-    summary = fresh.reaudit_data["summary"]
     print(
-        f"[re-audit] Results: {summary['fully_addressed']} fixed, "
-        f"{summary['partially_addressed']} partial, "
-        f"{summary['not_addressed']} remaining, "
-        f"{summary['unknown']} unverified, "
-        f"{summary['new']} new"
+        f"[re-audit] {len(classifications)} prior findings require verification, "
+        f"{len(new_issues)} unmatched current findings"
     )
 
     return fresh
@@ -2205,7 +2195,7 @@ Examples:
     parser.add_argument(
         "--online",
         action="store_true",
-        help="Enable online bibliography verification via CrossRef/Semantic Scholar",
+        help="Request optional lookup of BibTeX entries lacking both DOI and URL",
     )
     parser.add_argument(
         "--email",
@@ -2256,6 +2246,9 @@ Examples:
     )
 
     args = parser.parse_args()
+
+    if args.online and args.mode == "polish":
+        parser.error("--online requires an audit mode with a bibliography check")
 
     # Validate re-audit requires --previous-report
     if args.mode == "re-audit" and not args.previous_report:
@@ -2324,7 +2317,13 @@ Examples:
         else:
             print("\n" + report)
 
-        return audit_exit_code(result)
+        code = audit_exit_code(result)
+        if args.online and code == 0 and not any(
+            run["check"] == "bib" and run["status"] in {"pass", "findings"}
+            for run in result.check_runs
+        ):
+            return 2
+        return code
 
     except (FileNotFoundError, ValueError) as e:
         print(f"Error: {e}", file=sys.stderr)

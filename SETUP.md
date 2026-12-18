@@ -60,7 +60,7 @@ The public distribution includes only the 18-core catalog. Additional domain ski
 
 `docs/00_start.md` is the scientific project state entry. `.agenthub/project.json` only records installed skills and the file adapter; it contains no credentials or absolute source path and is ignored by Git.
 
-Fill the question, data boundaries, evidence targets, budget, permissions and next gate in `00_start.md`. Then ask the assistant to follow the appropriate workflow stage. Initialization does not launch experiments or schedule monitoring.
+Place research inputs in `data/`, reference originals in `literature/`, and manuscripts and citation libraries in `paper/`. Record the question, library scope, data boundaries, evidence targets, budget, permissions and next gate in `00_start.md`. Then ask the assistant to follow the appropriate workflow stage. Initialization does not launch experiments or schedule monitoring.
 
 ## Check the package
 

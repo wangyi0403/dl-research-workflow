@@ -40,6 +40,19 @@ class FigureCheckTests(unittest.TestCase):
     def cli(self, path, *args):
         return subprocess.run([sys.executable, str(SCRIPT), str(path), *args], capture_output=True, text=True)
 
+    def test_preview_cli_writes_only_to_a_requested_output(self):
+        preview_script = SCRIPT.with_name("visual_qa.py")
+        env = {**os.environ, "MPLCONFIGDIR": str(self.root / "cache")}
+        for args in ([], ["demo"], ["demo", "--preview", "requested.png"]):
+            result = subprocess.run(
+                [sys.executable, "-X", "utf8", "-B", str(preview_script), *args],
+                cwd=self.root, env=env, capture_output=True, text=True,
+                encoding="utf-8", timeout=25,
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertEqual(sorted(path.name for path in self.root.glob("*.png")),
+                             ["requested.png"] if "--preview" in args else [])
+
     def verdict(self, issues, info):
         with contextlib.redirect_stdout(io.StringIO()):
             return checker.print_report('test', issues, info)

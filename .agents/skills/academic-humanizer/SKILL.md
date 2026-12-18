@@ -11,6 +11,8 @@ Improve academic clarity and voice while preserving scholarly precision. Every e
 
 There is no single correct academic voice. Match the author's established usage, discipline, article type, and current venue guidance while keeping claims precise and traceable. Stock phrasing is a diagnostic signal, not proof of AI authorship and not an automatic deletion rule.
 
+When copied text needs checking, use `revision.py text` from paper-audit if available. Review technical notation and repeated openings in context. Avoid authorship inference.
+
 ## Process
 
 ```

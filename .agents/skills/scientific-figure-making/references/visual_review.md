@@ -31,7 +31,7 @@
 from visual_qa import render_preview, audit_layout, print_report
 
 # fig 是刚画好、还没导出的 matplotlib Figure
-preview = render_preview(fig, "figs/_preview.png", dpi=150)
+preview = render_preview(fig, "tmp/figure-review/01.png", dpi=150)
 ```
 
 > 用 150 dpi：足够看清文字与重叠，又不会让图太大拖慢读图。**导出最终矢量图之前**就做这一步——发现问题还能在源头改。
@@ -47,7 +47,7 @@ print_report(issues)
 
 ### 第 3 步：AI 读图自检（关键）
 
-用当前图像查看工具读 `figs/_preview.png`，然后**逐条**对照下面的清单核对。不要扫一眼说"看起来不错"——一项一项看。
+用当前图像查看工具读 `tmp/figure-review/01.png`，然后**逐条**对照下面的清单核对。不要扫一眼说"看起来不错"——一项一项看。
 
 #### 读图自检清单
 
@@ -133,12 +133,12 @@ fig, axes = plt.subplots(2, 2, figsize=(7.2, 5.4))
 # —— 自检闭环 ——
 finalize_figure(fig)                           # 兜底理顺版面
 add_panel_labels(fig, style='nature')          # a b c d 对齐
-render_preview(fig, 'figs/_preview.png')       # 渲 PNG
+render_preview(fig, 'tmp/figure-review/01.png')       # 渲 PNG
 print_report(audit_layout(fig))                # 程序自检
-# 然后：用当前图像查看工具读 figs/_preview.png，对照上面 8 项清单逐条核对
-# 有问题 → 按回改表改 → 重渲 → 再读；全过后再导出最终矢量图：
+# Inspect tmp/figure-review/01.png against the visual checklist.
+# Re-render after material fixes and inspect the export at manuscript size.
 
-export_figure(fig, 'figs/fig1', formats=['pdf', 'svg'],
+export_figure(fig, 'results/figures/fig1', formats=['pdf', 'svg'],
               size_inches=(7.2, 5.4), grayscale_preview=True)
 ```
 

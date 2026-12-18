@@ -8,6 +8,10 @@ The current state, authority, next gate and resumption links live in `00_start.m
 Read only the records relevant to the present stage. Each record owns a particular
 piece of the research rather than duplicate every decision.
 
+The project root separates research inputs (`data/`) from reference originals (`literature/`). Record 00 selects the active library. Record 03 links readings to the current claims. Keep citation files with the draft in `paper/`. Record 06 links run outputs in `results/data/` to final tables in `results/tables/`.
+
+Use `data/prepare.py` for reusable table preparation. Compose panels in `figures.pptx` and save the individual sources and exports directly under `results/figures/`. Find logs by experiment ID via the registry.
+
 | Record | Owns |
 |---|---|
 | [00 Start](00_start.md) | Question, scope, permissions, budget, stage and next action |

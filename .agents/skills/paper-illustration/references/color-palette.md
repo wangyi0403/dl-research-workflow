@@ -98,11 +98,11 @@ Before finalizing, convert every figure to grayscale. If any information is lost
 
 ## Brand Palettes (3 Sets)
 
-From the `get_colors()` function. Pick one set and use consistently.
+The machine-readable presets are in `resources/author-figure-style.json` under `palette_presets`. These are optional examples. Preserve project conventions and pair colors with markers or labels.
 
 ### Microsoft
-| Role | Hex | Use |
-|------|-----|-----|
+| Color and hex code | Example use |
+|---|---|
 | Blue `#3E9FEF` | Proposed / main method |
 | Red `#E74D23` | Baseline / comparison |
 | Green `#80B800` | Improvement |

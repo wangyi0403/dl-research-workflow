@@ -195,6 +195,58 @@ class AuditRuntimeTests(unittest.TestCase):
         self.assertEqual(result["status"], "FAIL")
         self.assertTrue(any("missing" in i["message"] for i in result["issues"]))
 
+    def test_online_unavailable_keeps_json_and_local_blockers(self):
+        from unittest.mock import patch
+        source = self.document()
+        with patch.dict(sys.modules, {"online_bib_verify": None}), contextlib.redirect_stdout(io.StringIO()) as out:
+            result = check_bibliography(source, online=True)
+            self.assertEqual(out.getvalue(), "")
+            self.assertEqual(result["status"], "UNAVAILABLE")
+            self.assertEqual(result["local_status"], "PASS")
+            self.assertEqual(result["total_entries"], 2)
+            (self.root / "two.bib").unlink()
+            broken = check_bibliography(source, online=True)
+        self.assertEqual(broken["status"], "FAIL")
+        self.assertEqual(broken["online_status"], "UNAVAILABLE")
+        self.assertTrue(any("two.bib" in i["message"] for i in broken["issues"]))
+
+    def test_online_gate_cannot_pass_when_helper_is_unavailable(self):
+        source = self.document()
+        # Never contact a service, even on a machine with an optional helper.
+        (self.root / "online_bib_verify.py").write_text("raise ImportError('offline fixture')", encoding="utf-8")
+        completed = subprocess.run(
+            [sys.executable, "-B", str(SCRIPTS / "audit.py"), str(source),
+             "--mode", "gate", "--online", "--format", "json"],
+            cwd=self.root, capture_output=True, text=True, encoding="utf-8",
+            env={**os.environ, "PYTHONPATH": str(self.root)},
+        )
+        self.assertEqual(completed.returncode, 2, completed.stderr)
+        report = json.loads(completed.stdout)
+        self.assertEqual(report["verdict"], "UNKNOWN")
+        check = next(run for run in report["check_runs"] if run["check"] == "bib")
+        self.assertEqual(check["status"], "skipped")
+        self.assertIn("online_bib_verify", check["detail"])
+
+    def test_online_lookup_is_bounded_and_inconclusive_matches_are_reported(self):
+        from unittest.mock import Mock, patch
+        source = self.document()
+        module = Mock()
+        lookup = module.OnlineBibVerifier.return_value.verify_entry
+        lookup.return_value.status = "unverifiable"
+        with patch.dict(sys.modules, {"online_bib_verify": module}):
+            result = check_bibliography(source, online=True)
+            self.assertEqual(result["status"], "UNAVAILABLE")
+            self.assertIn("a, b", result["message"])
+            lookup.return_value.status = "verified"
+            lookup.return_value.suggested_doi = ""
+            self.assertEqual(check_bibliography(source, online=True)["status"], "PASS")
+            lookup.reset_mock()
+            for filename in ("one.bib", "two.bib"):
+                path = self.root / filename
+                path.write_text(path.read_text(encoding="utf-8")[:-1] + ", doi={10.0000/test}}", encoding="utf-8")
+            self.assertEqual(check_bibliography(source, online=True)["status"], "UNAVAILABLE")
+            lookup.assert_not_called()
+
     def test_included_citations_and_inline_bibliography(self):
         source = self.root / "inline.tex"
         source.write_text(r"\input{section}\begin{thebibliography}{1}\bibitem{x}Fixture\end{thebibliography}", encoding="utf-8")

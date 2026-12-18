@@ -97,6 +97,29 @@ class ResultBindingTests(unittest.TestCase):
         (self.paper / bind.SPEC).write_text('{"manuscript":"main.tex","values":{},"values":{}}', encoding="utf-8")
         self.assertEqual(self.run_cli("write"), 1)
 
+    def test_same_configuration_across_tables(self):
+        self.table.write_text("method,split,recall,variant\nproposed,test,0.85,a\n", encoding="utf-8")
+        other = self.tables / "external.csv"
+        other.write_text("site,precision,variant\neast,0.92,a\n", encoding="utf-8")
+        rule = {"table": other.name, "where": {"site": "east"}, "column": "precision",
+                "display": "fraction-as-percent", "decimals": 1, "same_as": {"Recall": ["variant"]}}
+        self.spec["values"]["Precision"] = rule
+        self.save()
+        self.assertEqual(self.run_cli("write"), 0)
+        baseline = self.out.read_bytes()
+        for variant in ("b", ""):
+            other.write_text(f"site,precision,variant\neast,0.92,{variant}\n", encoding="utf-8")
+            self.assertEqual(self.run_cli("write"), 1)
+            self.assertEqual(self.run_cli("check"), 1)
+            self.assertEqual(baseline, self.out.read_bytes())
+        for peer in ({"Unknown": ["variant"]}, {"Recall": []}, {"Recall": ["missing"]}, {}):
+            rule["same_as"] = peer
+            self.save()
+            self.assertEqual(self.run_cli("write"), 1)
+        del rule["same_as"]
+        self.save()
+        self.assertEqual(self.run_cli("write"), 0)
+
     def test_decimal_rounding_does_not_infer_units(self):
         self.assertEqual(bind.render_value("1.025", "number", 2), "1.02")
         self.assertEqual(bind.render_value("-0.0001", "number", 2), "0.00")

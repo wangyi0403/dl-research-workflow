@@ -7,10 +7,12 @@ import json
 from pathlib import Path
 import re
 import sys
+import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-FOLDERS = ("data", "experiments/configs", "experiments/src", "results/data", "results/figures", "results/logs", "results/tables", "paper")
+FOLDERS = ("data", "literature", "experiments/configs", "experiments/src", "results/data", "results/figures", "results/logs", "results/tables", "paper")
 ROOT_FILES = ("AGENTS.md", "AI_START.md", "CLAUDE.md", "README.md", "README_CN.md", "SETUP.md", "SETUP_CN.md", "LICENSE", "NOTICE.md", "VERSION", ".gitignore", ".gitattributes", "skill-manifest.json", "skills-catalog.json")
+STUDY_FILES = ("data/README.md", "data/prepare.py", "results/figures/README.md", "figures.pptx")
 LICENSE_FILES = ("Orchestra-Research-MIT.txt", "lieflat-less-ai-tone-MIT.txt")
 
 def manifest(root=ROOT):
@@ -33,6 +35,8 @@ def files_under(directory):
     return [p for p in directory.rglob("*") if p.is_file() and not any(x in {"__pycache__", ".pytest_cache", ".ruff_cache"} for x in p.parts) and p.suffix not in {".pyc", ".pyo"}]
 
 def prepare(target, operation, profiles, explicit, agent, dry_run):
+    if (ROOT / ".agenthub/project.json").exists():
+        raise ValueError("Run init or add from the original distribution checkout, not from a populated research project.")
     target = target.resolve()
     if target == ROOT or target in ROOT.parents or ROOT in target.parents:
         raise ValueError("Use a separate project directory outside the distribution checkout.")
@@ -50,13 +54,19 @@ def prepare(target, operation, profiles, explicit, agent, dry_run):
     for name in LICENSE_FILES:
         include(ROOT / "licenses" / name, Path("licenses") / name)
     if operation == "init":
-        for relative in ROOT_FILES:
+        # Copy only starter files from study-specific areas.
+        for relative in (*ROOT_FILES, *STUDY_FILES):
             include(ROOT / relative, relative)
         for folder in ("docs", "resources", "experiments", "tools", "licenses"):
             for source in files_under(ROOT / folder):
                 include(source, source.relative_to(ROOT))
         for relative in FOLDERS:
-            plan[target / relative / ".gitkeep"] = b""
+            if relative in {"data", "results/figures"}:
+                continue
+            placeholder = target / relative / ".gitkeep"
+            if not placeholder.resolve().is_relative_to(target):
+                raise ValueError(f"Destination escapes project: {relative}")
+            plan[placeholder] = b""
     for name in selected:
         source_root = ROOT / ".agents/skills" / name
         for source in files_under(source_root):
@@ -73,6 +83,8 @@ def prepare(target, operation, profiles, explicit, agent, dry_run):
                 include(ROOT / relative, relative)
     conflicts = [str(p.relative_to(target)) for p, data in plan.items() if p.exists() and (not p.is_file() or p.read_bytes() != data)]
     state_path = target / ".agenthub/project.json"
+    if not state_path.resolve().is_relative_to(target):
+        raise ValueError("Project deployment state resolves outside the target.")
     if state_path.exists():
         previous = json.loads(state_path.read_text(encoding="utf-8"))
         if previous.get("template_version") != spec["template_version"]:
@@ -97,9 +109,13 @@ def prepare(target, operation, profiles, explicit, agent, dry_run):
                 stream.write(data)
             created.append(destination)
         state_path.parent.mkdir(parents=True, exist_ok=True)
-        temporary = state_path.with_suffix(".tmp")
-        temporary.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
-        temporary.replace(state_path)
+        with tempfile.NamedTemporaryFile(dir=state_path.parent, delete=False) as handle:
+            temporary = Path(handle.name)
+        try:
+            temporary.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
+            temporary.replace(state_path)
+        finally:
+            temporary.unlink(missing_ok=True)
     except Exception:
         for destination in reversed(created):
             if destination.resolve().is_relative_to(target):
@@ -122,9 +138,15 @@ def check(target):
         expected = declared
     for relative in ROOT_FILES:
         require((target / relative).is_file(), f"Missing {relative}")
+    if "figure_root" in spec:
+        require(spec["figure_root"] == "results/figures", "Unexpected figure root")
+        for relative in STUDY_FILES:
+            require((target / relative).is_file(), f"Missing study file {relative}")
     for name in LICENSE_FILES:
         require((target / "licenses" / name).is_file(), f"Missing upstream license: {name}")
     for relative in FOLDERS:
+        if relative == "literature" and "literature_root" not in spec:
+            continue
         require((target / relative).is_dir(), f"Missing directory {relative}")
     installed = {p.name for p in (target / ".agents/skills").glob("*") if (p / "SKILL.md").is_file()}
     require(expected <= installed, "Missing selected skills: " + ", ".join(sorted(expected - installed)))
@@ -148,7 +170,7 @@ def check(target):
     with (target / "experiments/registry/experiments.csv").open(encoding="utf-8", newline="") as stream:
         fields = next(csv.reader(stream))
     require({"experiment_id", "status", "claim_id", "config_sha256", "dataset_version", "code_revision", "result_path", "state_path"} <= set(fields), "Missing experiment provenance fields.")
-    documents = [target / p for p in ROOT_FILES if p.endswith(".md")]
+    documents = [target / p for p in (*ROOT_FILES, *STUDY_FILES) if p.endswith(".md") and (target / p).is_file()]
     documents += list((target / "docs").glob("*.md"))
     for document in documents:
         if not document.is_file():

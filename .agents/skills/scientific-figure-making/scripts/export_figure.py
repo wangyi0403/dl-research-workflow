@@ -1,12 +1,13 @@
 """
 scipilot-figure-skill :: export_figure.py
 =========================================
-Unified figure export to multiple formats at exact final size.
+Unified figure export with configurable canvas size and saved bounds.
 
 - Vector preferred: PDF / SVG / EPS for line/bar/scatter (lossless, journal-friendly).
-- Raster for photos / micrographs: PNG / TIFF at >= 300 DPI; never JPEG for data figures.
-- Embeds TrueType fonts (fonttype 42) so journals don't reject Type-3 PDFs.
-- Optional grayscale preview to sanity-check colorblind safety.
+- Raster output defaults to 300 DPI; verify the actual venue and display size.
+- Uses TrueType export defaults; verify actual fonts and venue requirements.
+- Optional grayscale preview helps inspect distinctions; it is not a complete
+  color-vision accessibility check.
 
 Usage
 -----
@@ -18,20 +19,21 @@ Usage
 
     paths = export_figure(
         fig,
-        basename="figs/fig1_main",
+        basename="results/figures/fig1_main",
         formats=["pdf", "svg", "png"],
-        size_inches=(3.5, 2.625),   # 强制成 Nature 单栏尺寸
+        size_inches=(3.5, 2.625),   # Example canvas; inspect the saved bounds.
         dpi=600,
         grayscale_preview=True,
     )
-    # -> ['figs/fig1_main.pdf', 'figs/fig1_main.svg',
-    #     'figs/fig1_main.png', 'figs/fig1_main_grayscale.png']
+    # -> ['results/figures/fig1_main.pdf', 'results/figures/fig1_main.svg',
+    #     'results/figures/fig1_main.png', 'results/figures/fig1_main_grayscale.png']
 
 CLI: ``python export_figure.py demo`` 生成一张演示图并多格式导出。
 """
 from __future__ import annotations
 
 import argparse
+import io
 import os
 import sys
 from typing import Iterable
@@ -62,17 +64,17 @@ def export_figure(
     transparent: bool = False,
 ) -> list[str]:
     """
-    Export a matplotlib Figure to one or more formats at exact final size.
+    Export a Figure; tight cropping may change its saved physical dimensions.
 
     Args:
         fig: matplotlib Figure object.
         basename: 输出路径前缀（不含扩展名）；可包含子目录，自动创建。
         formats: list/tuple of extensions, e.g. ['pdf', 'svg', 'png'].
             Default: ['pdf', 'svg', 'png'].
-        dpi: raster 格式分辨率；建议 300（普通）/ 600（IEEE 等）。
-        size_inches: (width, height) 英寸；指定后会 fig.set_size_inches() 强制
-            最终尺寸。强烈建议传入——保证导出后不必在 Word/LaTeX 里二次缩放。
-        grayscale_preview: 额外生成一张 _grayscale.png 供色盲安全检查。
+        dpi: Raster export resolution; select it for the venue and display size.
+        size_inches: Requested canvas (width, height) in inches. Tight cropping
+            and padding affect saved bounds; inspect final manuscript legibility.
+        grayscale_preview: Save a separate grayscale PNG without changing color outputs.
         tight: 是否走 bbox_inches='tight'（裁掉留白）。
         pad_inches: tight 模式下保留的边距（英寸）。
         transparent: 透明背景（PPT/海报可能需要）。
@@ -93,10 +95,10 @@ def export_figure(
             raise ValueError("size_inches must be (width, height)")
         fig.set_size_inches(*size_inches)
 
-    # 强制嵌入 TrueType 字体（fonttype 42）；多家期刊明确拒绝 Type-3 PDF。
+    # Configurable export defaults do not establish venue compliance.
     plt.rcParams["pdf.fonttype"] = 42
     plt.rcParams["ps.fonttype"] = 42
-    plt.rcParams["svg.fonttype"] = "none"  # 文本仍可编辑，期刊通常更欢迎
+    plt.rcParams["svg.fonttype"] = "none"  # Preserve SVG text when supported.
 
     saved: list[str] = []
     for fmt in formats:
@@ -119,17 +121,20 @@ def export_figure(
         print(f"[scipilot-figure-skill] wrote {path}")
 
     if grayscale_preview:
-        gray_path = _grayscale_from(fig, basename, dpi=dpi)
+        gray_path = _grayscale_from(
+            fig, basename, dpi=dpi, tight=tight,
+            pad_inches=pad_inches, transparent=transparent,
+        )
         if gray_path:
             saved.append(gray_path)
     return saved
 
 
-def _grayscale_from(fig, basename: str, dpi: int) -> str | None:
-    """
-    导出灰度预览版用于色盲安全检查。
-    优先用 PIL 转灰度；找不到 PIL 时退化为重新画图（关闭颜色）。
-    """
+def _grayscale_from(
+    fig, basename: str, dpi: int, *, tight: bool = True,
+    pad_inches: float = 0.05, transparent: bool = False,
+) -> str | None:
+    """Render a separate grayscale preview with the selected export settings."""
     try:
         from PIL import Image
     except ImportError:
@@ -137,12 +142,20 @@ def _grayscale_from(fig, basename: str, dpi: int) -> str | None:
               "grayscale preview skipped.", file=sys.stderr)
         return None
 
-    png_path = f"{basename}.png"
-    _ensure_parent(png_path)
-    fig.savefig(png_path, dpi=dpi, bbox_inches="tight")
-
     gray_path = f"{basename}_grayscale.png"
-    Image.open(png_path).convert("L").save(gray_path)
+    _ensure_parent(gray_path)
+    with io.BytesIO() as buffer:
+        fig.savefig(
+            buffer, format="png", dpi=dpi,
+            bbox_inches="tight" if tight else None,
+            pad_inches=pad_inches, transparent=transparent,
+        )
+        buffer.seek(0)
+        with Image.open(buffer) as image:
+            gray = image.convert("L")
+            if "A" in image.getbands():
+                gray.putalpha(image.getchannel("A"))
+            gray.save(gray_path)
     print(f"[scipilot-figure-skill] wrote {gray_path} (grayscale preview)")
     return gray_path
 

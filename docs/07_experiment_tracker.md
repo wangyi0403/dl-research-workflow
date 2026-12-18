@@ -1,5 +1,7 @@
 # 07 实验台账与监督
 
+查一次实验先从 `experiments/registry/experiments.csv` 的 Experiment ID 找 `log_path`、`state_path` 和 `result_path`。本地记录器把 `config.snapshot`、`state.json`、`stdout.log`、`stderr.log` 放在 `results/logs/<Experiment-ID>/`。读数通常在 `results/data/`，跨运行汇总在 `results/tables/`。外部作业按登记的实际路径核对。07 解释运行过程与偏离，08 解释科学结论。
+
 每次运行的配置、数据、种子、状态、日志和结果以 [experiments.csv](../experiments/registry/experiments.csv) 为准。本文件保存监督绑定、失败诊断和偏离决定，不复制“已计划/运行中/已完成”清单；项目当前阶段只在 [00_start.md](00_start.md) 维护。
 
 本地命令可使用 `$experiment-runner` 的 `scripts/run_recorded.py`，其 `results/logs/<Experiment-ID>/state.json` 保存 PID、退出状态、配置快照与产物哈希。异常时先据此核对进程并修复 CSV，不直接重跑。

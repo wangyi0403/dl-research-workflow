@@ -6,6 +6,8 @@
 *.key
 
 # Python and tooling
+/tmp/
+/paper/build/
 __pycache__/
 *.py[cod]
 .pytest_cache/
@@ -16,6 +18,9 @@ venv/
 
 # Raw/restricted data and large experiment outputs
 data/raw/
+data/derived/
+/literature/*
+!/literature/.gitkeep
 data/restricted/
 results/data/*
 !results/data/.gitkeep

@@ -9,6 +9,8 @@ Find, evaluate, and select target journals based on research direction, data cha
 
 ## Process
 
+When fit is uncertain, compare anonymized summaries of the current work and comparable papers from record 03. Align the analysis unit, split, resources and evaluation setting before comparing results. Identify the specific evidence gap that changes the venue decision. Avoid acceptance odds without calibration for that venue and article type.
+
 ### Phase 1: Bounded Candidate Search
 
 Given the research direction, data characteristics, and user's domain suggestions, cast a wide net:

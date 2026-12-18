@@ -1,4 +1,4 @@
-# DL Research Workflow 4.0
+# DL Research Workflow 4.3
 
 **From a research question to an auditable paper.**
 
@@ -6,7 +6,7 @@
 
 [Quick start](#start-here) · [Workflow](docs/WORKFLOW_EN.md) · [Design comparison](docs/COMPARISON.md)
 
-![Version](https://img.shields.io/badge/version-4.0.0-2563eb)
+![Version](https://img.shields.io/badge/version-4.3.0-2563eb)
 ![Core skills](https://img.shields.io/badge/core_skills-18-16a34a)
 ![Agent interfaces](https://img.shields.io/badge/agents-Codex_%7C_Claude_Code_%7C_generic-7c3aed)
 ![License](https://img.shields.io/badge/license-MIT-475569)
@@ -20,6 +20,8 @@ A portable, evidence-driven research workspace for AI agents. Organize questions
 *Overview illustration; checkpoint placement and conditional paths follow the [workflow guide](docs/WORKFLOW_EN.md).*
 
 **Reproducible manuscript numbers.** Bind a repeated LaTeX value to a uniquely selected CSV cell. A changed source table triggers a Gate F finding until the bound output is regenerated. The review workspace reads the number in its original sentence, including in split TeX manuscripts. [Worked example and commands](docs/WORKFLOW_EN.md#bound-manuscript-values)
+
+**Figures and revisions.** Check plot data before and after restyling, measure labels at column width, and trace stale outputs to their inputs. Compare compiled drafts, follow PDF comments and verify response excerpts. [Figure and revision checks](docs/WORKFLOW_EN.md#figure-and-revision-checks)
 
 ## Why use it?
 
@@ -116,15 +118,23 @@ These are design influences and implementation emphases. **Design influence, ada
 ├── .agents/skills/                     # 18 core skills with references and scripts
 ├── .agenthub/runtime/                  # Paper-audit support; not an extra skill
 ├── docs/                              # 00–12 records, workflow and writing guidance
-├── data/                              # Project data, with restricted/raw exclusions
+├── figures.pptx                       # Editable layout pages for multi-panel figures
+├── data/                              # Research inputs, README.md and prepare.py
+├── literature/                        # Reference originals and provenance, local by default
 ├── experiments/                       # Configurations, source, runner contracts and registry
 ├── results/                           # Traceable structured outputs, figures and tables
 ├── paper/                             # Manuscripts and local submission materials
+├── tmp/                               # Temporary files created as needed
 ├── resources/                         # Workflow/organization figures and editable sources
+├── licenses/                          # Licenses for bundled material
 └── tools/                             # Portable initializer, checks and regression tests
 ```
 
 ## Practical boundaries
+
+Keep [data preparation](data/README.md) beside the inputs. Implement training and evaluation in `experiments/src/` and call them from `experiments/scripts/`. Look up each run in `experiments/registry/experiments.csv`. Use [figures.pptx](figures.pptx) for layouts. Save `comparison.py` and `comparison.pdf` side by side in [results/figures/](results/figures/README.md). Prefix diagnostic filenames with the run ID.
+
+Keep source papers directly in `literature/` for one manuscript. With multiple manuscripts use `literature/<paper-id>/` and select individual shared files explicitly from `literature/_shared/`. Track evidence by manuscript in 03 and keep citation databases with the manuscript in `paper/`.
 
 Adapters supply files and instructions; they do not guarantee every assistant's tool execution, scheduling or native skill discovery. Actual capabilities depend on your selected agent. Optional plotting/audit features list their own dependencies, and missing checks remain explicit rather than passed. No credentials, research data or global MCP configuration are bundled.
 

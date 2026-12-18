@@ -18,7 +18,10 @@ Map approved project artifacts into the section plan in `docs/09_paper_plan.md`.
 | `docs/10_figure_report.md` | Figure/table source, takeaway, visual QA, and manuscript mapping |
 | `docs/11_pre_submission_audit.md` | Citation, numerical, policy, and Gate F findings |
 | `results/data/` | Machine-readable result truth source |
-| `results/figures/`, `results/tables/` | Reproducible visual and tabular evidence |
+| `results/figures/` | Figure-specific sources, plotting code, exports and checks in one flat folder. Match outputs to their source by stem, e.g. `comparison.py`, `comparison.pdf` and `comparison.png`. |
+| `figures.pptx` | Project-root editable canvas for panel composition when used. Follow record 10 to the slide and its figure-specific sources. |
+| `results/figures/E001_loss.png` | Example of a run diagnostic named with the experiment ID prefix. Reference existing artifacts by their actual recorded paths. |
+| `results/tables/` | Generated tables, including the verified values used for plots |
 
 ## Section assembly
 
@@ -33,7 +36,9 @@ Use the matrix to detect empty claims, evidence without a narrative role, and fi
 
 Numbers and scientific claims flow from raw/structured results through the formal analysis and claim decision into the manuscript:
 
-`logs/configs/data → results/data → generated tables/figures → manuscript`
+`recorded run → results/data/ → results/tables/ → results/figures/ → paper/`
+
+Follow only the stages actually used. A method schematic links to the approved method in 04. A directly reused diagnostic links to its run. Preserve existing project paths and record the actual source and export in 10.
 
 `docs/06_result_tables.md` indexes the sources and reproduction commands; `docs/08_analysis.md` records interpretation and claim decisions. Read numerical values from the indexed structured results or their reproducible generated outputs, rather than copying a second numerical truth source into 06.
 

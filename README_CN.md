@@ -1,4 +1,4 @@
-# DL Research Workflow 4.0
+# DL Research Workflow 4.3
 
 **从研究问题，到证据可追溯的论文。**
 
@@ -6,7 +6,7 @@
 
 [快速开始](#快速开始) · [完整流程](docs/WORKFLOW.md) · [设计对比](docs/COMPARISON_CN.md)
 
-![版本](https://img.shields.io/badge/version-4.0.0-2563eb)
+![版本](https://img.shields.io/badge/version-4.3.0-2563eb)
 ![核心技能](https://img.shields.io/badge/core_skills-18-16a34a)
 ![Agent入口](https://img.shields.io/badge/agents-Codex_%7C_Claude_Code_%7C_generic-7c3aed)
 ![许可](https://img.shields.io/badge/license-MIT-475569)
@@ -20,6 +20,8 @@
 *本图为流程概览；检查点位置与条件路径以[工作流规则](docs/WORKFLOW.md)为准。*
 
 **稿件数值可随结果表核验。** 把摘要和正文重复使用的数字绑定到最终 CSV 的一个单元格。表格改变后，Gate F 能报告旧值；分文件审稿也能在原句中读到实际数字。[绑定示例与命令](docs/06_result_tables.md#从结果表引用稿件数值)
+
+**图表与返修。** 改样式时核对数据，按实际栏宽检查字号，源表变更时追踪旧图。编译后可对比稿件、定位批注和复核回复摘录。参见[绘图规范](docs/FIGURE_STANDARD.md)与[返修核对](docs/11_pre_submission_audit.md)。
 
 ## 这套模板解决什么问题？
 
@@ -115,15 +117,23 @@ python tools/project.py check ../my-study
 ├── .agents/skills/                     # 18个核心技能、参考与脚本
 ├── .agenthub/runtime/                  # 稿件审计支持，不计为额外技能
 ├── docs/                              # 00–12记录、流程与写作规范
-├── data/                              # 数据；原始/受限数据默认不提交
+├── figures.pptx                       # 可编辑的拼图工作文件
+├── data/                              # 研究数据、README.md 和预处理程序 prepare.py
+├── literature/                        # 参考文献原文及来源，默认不提交
 ├── experiments/                       # 配置、实现、运行契约与台账
-├── results/                           # 可追溯结果、图与表
-├── paper/                             # 稿件与本地投稿材料
+├── results/                           # 读数、汇总表、图和按实验编号保存的日志
+├── paper/                             # 稿件、引文库、回复信与本地投稿材料
+├── tmp/                               # 按需创建的临时文件与缓存
 ├── resources/                         # 流程、目录图与可编辑源文件
+├── licenses/                          # 随包材料的许可文件
 └── tools/                             # 可移植初始化、检查与回归验证
 ```
 
 ## 使用边界
+
+[数据准备](data/README.md) 与数据放在一起。训练、评估实现位于 `experiments/src/`，启动与汇总入口位于 `experiments/scripts/`。从 `experiments/registry/experiments.csv` 定位 `results/logs/<实验ID>/`。在根目录 [figures.pptx](figures.pptx) 拼图，[results/figures/](results/figures/README.md) 直接存放 `comparison.py`、`comparison.pdf` 等同名源文件与导出。
+
+单篇论文将原文直接放在 `literature/`。多篇共用项目时，按 [00](docs/00_start.md) 选择 `literature/<稿件ID>/`。明确引用的共用原文可放 `literature/_shared/`，每篇的证据判断分别记在 [03](docs/03_idea_report.md)。
 
 适配器提供目录和读取入口，各助手的工具调用、监督调度及原生技能发现需要在实际环境中核验。绘图或稿件审计的可选依赖按功能安装；缺失检查明确记录，不能当作通过。本仓库不包含凭据、实际研究数据或全局 MCP 配置。
 
