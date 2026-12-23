@@ -24,15 +24,15 @@ DSH/ZCode modes retain the canonical project skill directory; they do not instal
 
 ## Initialize a separate study
 
-Run from the distribution checkout:
+Skip this section if you already followed the README. This alternative starts with the research profile in a new sibling directory named `research-study`. Run the commands from the extracted distribution. Use the same `--agent` value in the preview and the actual setup.
 
 ```bash
-python tools/project.py init ../my-study --agent generic --profile research --dry-run
-python tools/project.py init ../my-study --agent generic --profile research
-python tools/project.py check ../my-study
+python tools/project.py init ../research-study --agent generic --profile research --dry-run
+python tools/project.py init ../research-study --agent generic --profile research
+python tools/project.py check ../research-study
 ```
 
-Use a separate directory outside the distribution checkout. Initialization checks all planned files for conflicts before writing and refuses to replace different content. New projects retain the local setup/check utility, so future checks can run from their own directory.
+Use a separate directory outside the distribution checkout. Initialization checks all planned files for conflicts before writing and refuses to replace different content. New projects retain the local setup/check utility, so you can run `python tools/project.py check .` from the study directory.
 
 ## Select profiles
 
@@ -44,21 +44,21 @@ Use a separate directory outside the distribution checkout. Initialization check
 | `figures` | Data visualization, illustrations and evidence checks |
 | `release` | Local submission/release preparation |
 
+To add writing and figure tools to `research-study`, run these commands from the original distribution. Skip this step for a study created with `full`.
+
 ```bash
-python tools/project.py init ../my-study --agent claude --profile research
-python tools/project.py add ../my-study --profile writing figures
 python tools/project.py list
+python tools/project.py add ../research-study --profile writing figures
+python tools/project.py check ../research-study
 ```
 
-`--skill <name> ...` selects individual bundled skills. When adding skills, omit `--agent` to preserve the existing adapter. `add` supplements an existing project without rewriting its research records. Use the distribution checkout as the source for adding profiles; a partial study does not contain the omitted skills.
-
-The public distribution includes only the 18-core catalog. Additional domain skills can be separately selected from a reviewed source under the project owner's authorization; the full local skill marketplace is not bundled.
+Select individual skills with `--skill <name> ...`. By default, `add` preserves the existing adapter and research records. Only the 18 bundled skills are available through this tool.
 
 ## Dependencies and state
 
 `paper-audit` uses ten project-local support scripts in `.agenthub/runtime/latex-paper-en/scripts/`. They are installed when the selected profile needs them and are not a nineteenth skill. Optional plotting packages are listed in `.agents/skills/scientific-figure-making/requirements.txt`.
 
-`docs/00_start.md` is the scientific project state entry. `.agenthub/project.json` only records installed skills and the file adapter; it contains no credentials or absolute source path and is ignored by Git.
+`docs/00_start.md` is the scientific project state entry. `.agenthub/project.json` records the template version, installed skills and file adapter; it contains no credentials or absolute source path and is ignored by Git.
 
 Place research inputs in `data/`, reference originals in `literature/`, and manuscripts and citation libraries in `paper/`. Record the question, library scope, data boundaries, evidence targets, budget, permissions and next gate in `00_start.md`. Then ask the assistant to follow the appropriate workflow stage. Initialization does not launch experiments or schedule monitoring.
 

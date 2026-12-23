@@ -114,7 +114,21 @@ Critical unknown scientific evidence or failed figure validity cannot use this r
 
 ### Figure and revision checks
 
-For a key figure with no settled design, compare two or three layouts using the same evidence. Record the choice in 10. Use editable sources for diagrams and reproducible code for data plots. For style changes compare Matplotlib data snapshots with `plot_guard.py`. For a new manuscript use [the palette selector](../README.md#one-palette-per-paper) to assign colors from [the project presets](../resources/author-figure-style.json). Use the same identifiers for later figures and translated legends. Add the installed figure skill’s scripts directory to the plotting code's import path, then plot your own x and y data with the saved styles.
+For a key figure with no settled design, compare two or three layouts using the same evidence. Record the choice in 10. Use editable sources for diagrams and reproducible code for data plots. For style changes compare Matplotlib data snapshots with `plot_guard.py`. For a new manuscript, use the [project presets](../resources/author-figure-style.json).
+
+Choose once using the main chart type and the largest number of series compared together. Each example below uses synthetic data and a different manuscript ID.
+
+![Two curves use Xiaomi, three bar groups use Google, and five curves use Microsoft](../resources/palette-demo.png)
+
+For line and categorical scatter plots, the defaults are Xiaomi for 1–2 series, Google for 3–4 and Microsoft for 5 or more. Bars, boxes and categorical diagrams use Google for up to 3 groups and Microsoft for 4 or more. Prefer small multiples above 6 groups. Keep continuous scales, approved author colors and venue requirements.
+
+Run this from a study with the figures profile, or ask your assistant to plan the palette with record 09.
+
+```bash
+python .agents/skills/scientific-figure-making/scripts/paper_palette.py --paper main --kind line --max-series 3 Model Baseline Control
+```
+
+The command saves `resources/palette-main.json`. Add `--preview` to inspect a choice without writing. Give each manuscript its own ID. Add the installed figure skill's scripts directory to the import path and supply your own axes and data.
 
 ```python
 from paper_palette import paper_palette

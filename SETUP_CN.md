@@ -24,15 +24,15 @@ DSH/ZCode方式保留通用项目技能目录，不安装厂商插件或修改�
 
 ## 初始化独立项目
 
-从发布仓库目录运行：
+如果已按首页创建 `my-study`，跳过本节。下面演示只安装研究分组的另一种起步方式。进入解压后的发行目录，使用尚未初始化的相邻目录 `research-study`。需要其他助手入口时，在预览和正式创建时使用相同的 `--agent`。
 
 ```bash
-python tools/project.py init ../my-study --agent generic --profile research --dry-run
-python tools/project.py init ../my-study --agent generic --profile research
-python tools/project.py check ../my-study
+python tools/project.py init ../research-study --agent generic --profile research --dry-run
+python tools/project.py init ../research-study --agent generic --profile research
+python tools/project.py check ../research-study
 ```
 
-目标应为发布仓库之外的独立目录。初始化器先核对全部目标，遇到不同内容就停止，不覆盖现有研究文件。新项目保留本地检查工具，可从新项目目录自行检查。
+目标应为发布仓库之外的独立目录。初始化器先核对全部目标，遇到不同内容就停止，不覆盖现有研究文件。新项目保留本地检查工具，可从新项目目录执行 `python tools/project.py check .`。
 
 ## 按阶段选择
 
@@ -44,21 +44,21 @@ python tools/project.py check ../my-study
 | `figures` | 数据图、概念图和证据核验 |
 | `release` | 本地投稿与发布准备 |
 
+只对上面已创建的 `research-study` 补装写作和绘图分组。在原发行目录运行以下命令。已选择 `full` 的项目已有全部核心技能，可跳过。
+
 ```bash
-python tools/project.py init ../my-study --agent claude --profile research
-python tools/project.py add ../my-study --profile writing figures
 python tools/project.py list
+python tools/project.py add ../research-study --profile writing figures
+python tools/project.py check ../research-study
 ```
 
-可用 `--skill <name> ...` 选择具体技能。补装时省略 `--agent` 会沿用现有适配器。`add` 补充项目能力，不重写研究记录。补装时从发布仓库执行；只装部分 profile 的研究项目本身没有未选择技能的源文件。
-
-公开版只包含18项核心目录。学科技能按需从经过核验的来源选择，并满足项目授权；完整个人技能市场不随仓库上传。
+可用 `--skill <name> ...` 选择单项技能。`add` 默认沿用原助手入口，保留已有研究记录。公开版只包含 18 个核心技能。
 
 ## 依赖与状态
 
 选择需要 `paper-audit` 的 profile 时，会放入 `.agenthub/runtime/latex-paper-en/scripts/` 中的10个支持脚本，不计为第19个技能。可选绘图库依赖见 `.agents/skills/scientific-figure-making/requirements.txt`。
 
-科研状态唯一入口为 `docs/00_start.md`。`.agenthub/project.json` 只记录已装技能和适配方式，不包含凭据或绝对来源路径，Git 默认忽略它。
+科研状态唯一入口为 `docs/00_start.md`。`.agenthub/project.json` 记录模板版本、已装技能和适配方式，不包含凭据或绝对来源路径，Git 默认忽略它。
 
 将研究数据放入 `data/`，参考原文放入同级 `literature/`，稿件和引文库放入 `paper/`。在 00 写明问题、文献范围、数据、证据目标、预算、权限和下一 Gate，再让助手按相应阶段推进。初始化不会启动实验、监控或付费计算。
 

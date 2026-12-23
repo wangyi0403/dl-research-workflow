@@ -1,34 +1,21 @@
-# DL Research Workflow 4.5
+# DL Research Workflow
 
-**From a research question to an auditable paper.**
+[English](README.md) · [简体中文](README_CN.md)
 
-[English](README.md) | [简体中文](README_CN.md)
+[![Latest release](https://img.shields.io/github/v/release/wangyi0403/dl-research-workflow?label=Latest)](https://github.com/wangyi0403/dl-research-workflow/releases/latest)
+[![CI](https://github.com/wangyi0403/dl-research-workflow/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/wangyi0403/dl-research-workflow/actions/workflows/validate.yml)
+[![Core skills](https://img.shields.io/badge/core_skills-18-16a34a)](skills-catalog.json)
+[![License](https://img.shields.io/badge/license-MIT-475569)](LICENSE)
 
-[Quick start](#start-here) · [Figure palettes](#one-palette-per-paper) · [Workflow](docs/WORKFLOW_EN.md) · [Design influences](#design-influences) · [Project comparison](docs/COMPARISON.md)
+**Trace a paper's claims back to the evidence.** Keep the protocol, recorded runs, result tables, figures and manuscript together in one research project. The researcher chooses the question, interprets the evidence and approves submission. The assistant organizes the work, runs checks and flags gaps.
 
-![Version](https://img.shields.io/badge/version-4.5.0-2563eb)
-![Core skills](https://img.shields.io/badge/core_skills-18-16a34a)
-![Agent interfaces](https://img.shields.io/badge/agents-Codex_%7C_Claude_Code_%7C_generic-7c3aed)
-![License](https://img.shields.io/badge/license-MIT-475569)
-
-Trace a claim in a manuscript back to the figure, results, recorded runs and inputs that support it. Researchers decide the question, interpret the evidence and approve submission. Assistants carry out the checks needed at each stage.
-
-![Seven research stages and six scientific checks, from initial scope to the local submission package](resources/workflow-en.png)
-
-**Which claims change when a result changes?** Suppose accuracy at site A rises from 93.2% to 94.1% while site B stays at 93.2%. Update the [bound values](docs/WORKFLOW_EN.md#bound-manuscript-values) for A, then check the abstract, captions and response letter for manually entered values and derived claims. A gained 0.9 percentage points. B's value should stay intact. [Revision checks](docs/WORKFLOW_EN.md#review-a-revised-latex-manuscript) help locate changed pages and unresolved references in the final build.
-
-## Why use it?
-
-- **Keep the evidence connected.** Link each claim to its experiments, result tables, figures, citations and manuscript location.
-- **Make experiments recoverable.** Record immutable run identities, configurations, logs and terminal states; build tables from the declared run set.
-- **Review the right uncertainty.** Separate script checks, scientific review and author decisions. Recheck the gates affected by a change.
-- **Use the assistant you already have.** Shared `AGENTS.md`, a Claude Code entry point and a generic startup prompt; project-local adapters keep the workflow portable.
-- **Load what the current stage needs.** Choose research, writing, figures or release profiles rather than install a broad global skill collection.
-- **Keep the research yours.** The researcher owns the question, evidence interpretation, manuscript and publishing decision. AI supports the work and does not certify its validity.
+**[Download v4.5.0 ZIP](https://github.com/wangyi0403/dl-research-workflow/archive/refs/tags/v4.5.0.zip)** · [Release notes](https://github.com/wangyi0403/dl-research-workflow/releases/tag/v4.5.0) · [Quick start](#start-here) · [Example](#example-from-two-sites-to-a-paper-claim) · [Workflow](docs/WORKFLOW_EN.md) · [Design influences](#design-influences)
 
 ## Start here
 
-Download or clone this repository. Use Python 3.10+ and run these commands **from the distribution checkout**. The initializer uses only the standard library and creates a separate study outside this checkout.
+Use Python 3.10 or newer. Extract the ZIP or clone the repository, then open the directory containing `tools/project.py`. Setup uses only the Python standard library. For an existing study, see [how to adopt changes](SETUP.md#existing-studies).
+
+The example works with a file-reading assistant. For Codex or Claude Code, replace both occurrences of `generic` with `codex` or `claude` respectively.
 
 ```bash
 python tools/project.py init ../my-study --agent generic --profile full --dry-run
@@ -36,33 +23,30 @@ python tools/project.py init ../my-study --agent generic --profile full
 python tools/project.py check ../my-study
 ```
 
-Choose the `--agent` value for your assistant:
+The first command previews the files, the second creates a separate study alongside this directory, and the third checks the installation. The `full` profile includes 18 core skills. See [smaller profiles](SETUP.md#select-profiles) and [other assistants](SETUP.md#interface-details). The numbered records use Chinese headings. The [English index](docs/README_EN.md) explains each record.
 
-| Assistant | Value | Open `my-study` and use |
-|---|---|---|
-| Codex | `codex` | `AGENTS.md` + project `.agents/skills/` |
-| Claude Code | `claude` | `CLAUDE.md` + generated `.claude/skills/` copies |
-| DeepSeek Harness | `dsh` | Explicitly provide `AI_START.md` and the relevant skill files |
-| ZCode | `zcode` | Workspace `AGENTS.md`; explicit skill reading or project-scoped import |
-| Other file-capable agents | `generic` | The startup prompt below and explicit file reading |
-
-**Paste into your assistant after opening the new project:**
+**Open the new `my-study` directory and send this prompt to your assistant.**
 
 ```text
-Read AGENTS.md, AI_START.md and docs/00_start.md in this workspace.
-Use English for our conversation unless I request another language.
-First identify the current stage, existing evidence and missing decisions.
-For a new study, help me define the question, data boundaries, success
-criteria and budget. Load only the relevant stage and skill files.
-Propose and complete the next useful action within the agreed scope;
-report actual outputs and verification. Do not treat missing checks as passes.
+Read AGENTS.md, AI_START.md and docs/00_start.md. Respond in English.
+Identify the current stage, available evidence and authorized scope.
+For a new study, define the question, data boundaries, success criteria and budget.
+Load only the relevant skills and records. Complete the next authorized step
+and report the outputs, checks and unresolved questions.
 ```
 
-The commands above include all 18 core skills. The assistant reads the skills needed for the current stage. To start with research skills only, use `--profile research` at initialization. You can later add writing and figure skills by running `python tools/project.py add ../my-study --profile writing figures` from the distribution checkout.
+## Example: From two sites to a paper claim
 
-[Profiles, existing-project safety and dependencies](SETUP.md) · [Agent compatibility and official sources](docs/AGENT_COMPATIBILITY.md). The adapters supply files; live native discovery and tool use depend on the host. Detailed shared stage records are currently Chinese; the English workflow guide explains their purpose and IDs.
+Does a fault warning model improve accuracy at both sites? The counts below are illustrative.
+
+1. **Define the comparison.** Check what data and labels were available at each prediction time in [01](docs/01_data_analysis.md). In [05](docs/05_experiment_plan.md), fix the baseline, test period, metric and requirement that both sites improve.
+2. **Trace the results.** Run the approved experiments and locate the configurations and outputs in the [registry](experiments/registry/experiments.csv). With 1,000 test cases per site, suppose correct predictions rise from 932 to 941 at A and stay at 932 at B.
+3. **Write the finding.** At A, accuracy rose from 93.2% to 94.1%, a gain of 0.9 percentage points. At B, it stayed at 93.2%. The model did not meet the two-site criterion. Record the decision and its scope in [08](docs/08_analysis.md).
+4. **Check the paper.** [Bind values to the result table](docs/WORKFLOW_EN.md#bound-manuscript-values), then review the abstract, captions and response letter. Match each value by site and model. Keep both baseline values and the result for B intact. [Review the final log and changed pages](docs/WORKFLOW_EN.md#review-a-revised-latex-manuscript).
 
 ## One evidence chain, seven stages
+
+![Seven research stages and six scientific checks, from initial scope to the local submission package](resources/workflow-en.png)
 
 | Stage | Work | Main records / checkpoint |
 |---|---|---|
@@ -80,27 +64,15 @@ The full numbered record filenames are listed in [the document index](docs/READM
 
 ![Evidence traceability: question, claim, run, results and manuscript](resources/evidence-chain-en.png)
 
-The IDs shown are illustrative. Actual claims must resolve to the project’s recorded runs and artifacts; a link alone does not establish scientific validity.
+The IDs are examples. Trace new experiments to runs and artifacts, historical results to their original sources and independent checks, and review claims to source passages and extraction records.
 
 ## One palette per paper
 
-Choose once using the main chart type and the largest number of series compared together. Each example below uses synthetic data and a different manuscript ID.
-
-![Two curves use Xiaomi, three bar groups use Google, and five curves use Microsoft](resources/palette-demo.png)
-
-For line and categorical scatter plots, the defaults are Xiaomi for 1–2 series, Google for 3–4 and Microsoft for 5 or more. Bars, boxes and categorical diagrams use Google for up to 3 groups and Microsoft for 4 or more. Prefer small multiples above 6 groups. Keep continuous scales, approved author colors and venue requirements.
-
-Run this from a study with the figures profile, or ask your assistant to plan the palette with record 09.
-
-```bash
-python .agents/skills/scientific-figure-making/scripts/paper_palette.py --paper main --kind line --max-series 3 Model Baseline Control
-```
-
-This saves the mapping in `resources/palette-main.json`. Use `--preview` to inspect it without writing. Plot by series ID to retain colors across subsets, reordered legends and different chart types. Use a separate `--paper` ID for each manuscript. Existing files stay unchanged. See the [plotting example](docs/WORKFLOW_EN.md#figure-and-revision-checks).
+Keep a stable ID for each model so its color survives changes to legend order, panel layout and language. See the [palette example and commands](docs/WORKFLOW_EN.md#figure-and-revision-checks).
 
 ## Design influences
 
-More than 20 research and writing projects informed this workflow. The examples below connect each idea to a decision researchers make in their own projects.
+The 27 projects in the [comparison](docs/COMPARISON.md) informed this workflow. The examples below connect each idea to a decision researchers make in their own projects.
 
 | Research task | Selected projects | How the workflow uses the idea |
 |---|---|---|
@@ -111,9 +83,12 @@ More than 20 research and writing projects informed this workflow. The examples 
 | Writing and figures | [Best-Paper-Writing-Skill](https://github.com/gulucaptain/Best-Paper-Writing-Skill), [PaperDraw](https://github.com/xzx34/PaperDraw), [AutoIllustrate](https://github.com/SakanaAI/AutoIllustrate) | Plan paragraphs around the argument and inspect connectors and labels at publication width. |
 | Revision and delivery | [TexAgentBench](https://github.com/xrh917/Texagent-aaai), [Papilot](https://github.com/PapilotAI/papilot), [Tavotto](https://github.com/Tavotto/Tavotto) | Follow changes across files and check the final log, affected pages and reviewer replies. |
 
-See the [full comparison](docs/COMPARISON.md) for more sources and implementation details. Setup installs the selected [core skills](docs/ECOSYSTEM.md) from this repository. It does not install the projects listed above. [NOTICE](NOTICE.md) covers the adapted materials distributed here.
+Setup installs the selected [core skills](docs/ECOSYSTEM.md) from this repository. It does not install the projects listed above. [NOTICE](NOTICE.md) covers the adapted materials distributed here.
 
 ## What's included
+
+<details>
+<summary>View the directory layout</summary>
 
 ```text
 .
@@ -133,6 +108,8 @@ See the [full comparison](docs/COMPARISON.md) for more sources and implementatio
 ├── licenses/                          # Licenses for bundled material
 └── tools/                             # Portable initializer, checks and regression tests
 ```
+
+</details>
 
 ## Practical boundaries
 

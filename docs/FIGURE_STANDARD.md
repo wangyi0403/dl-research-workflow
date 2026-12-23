@@ -48,7 +48,15 @@
 | 折线、分类散点 | 1–2 组 | 3–4 组 | 5 组起 |
 | 柱状、箱线、分类示意图 | — | 1–3 组 | 4 组起 |
 
-由主控先运行 scientific-figure-making 的 `scripts/paper_palette.py`，用同一稿件 ID 按 09 顺序登记系列。映射保存在 `resources/palette-<稿件ID>.json`，单稿默认 main。所有图、拼版和补充材料按系列 ID 取色，跨语言保留 ID，显示文字可变。新增系列追加分配，不因顺序、图型或数量变化重选。沿用项目已有等效映射时直接复用。图源登记依赖时引用实际用到的样式输入。
+![三篇示例稿件使用合成数据展示三套配色](../resources/palette-demo.png)
+
+在已安装绘图分组的研究项目根目录运行以下命令。用稿件 ID 和系列 ID 登记颜色，预览时在命令末尾加 `--preview`。
+
+```bash
+python .agents/skills/scientific-figure-making/scripts/paper_palette.py --paper main --kind line --max-series 3 Model Baseline Control
+```
+
+映射保存在 `resources/palette-<稿件ID>.json`，单稿默认 main。所有图、拼版和补充材料按系列 ID 取色，跨语言保留 ID，显示文字可变。新增系列追加分配，不因顺序、图型或数量变化重选。沿用项目已有等效映射时直接复用。图源登记依赖时引用实际用到的样式输入。
 
 超过 6 组优先分面或直接标注，使用线型、形状、纹理等冗余编码。按最终尺寸检查浅色及灰度可读性。连续量、以零为中心的偏差、真实图像和有固定含义的颜色保留科学色阶，类别标注仍跟随本稿。详细调用见 scientific-figure-making 的 `references/publication_checklist.md`。
 
