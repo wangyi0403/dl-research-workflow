@@ -46,8 +46,11 @@ Check both against the implementation through 05 and 08.
 
 **1E: Design.** `experiment-plan` maps claims to datasets, fair baselines, metrics,
 uncertainty, ablations, robustness and failure-first decisions. Prepare 05–07 before
-formal runs. Reproduction requires a reviewed contract; seeing a repository is not
-a successful reproduction.
+formal runs. For reproduction, specify the implementation, execution command, expected artifacts and comparison tolerance for each target in [05](05_experiment_plan.md). Report which targets the independent run matched in [12](12_release_readiness.md).
+
+For time-dependent inputs, replay selected prediction times using only records available then. Keep the training fit fixed and check its cutoff separately. Inspect label delays, late revisions and overlapping windows in [01](01_data_analysis.md).
+
+For mechanism claims, choose a comparison where the proposed mechanism and its strongest alternative predict different observations. A control that fails to train leaves the explanation open. Plan any interim decisions and error control before examining results.
 
 For expensive alternatives, 05 can specify a representative development subset, a strong
 baseline and a budget for screening after Gate B. Define when to scale up, stop,
@@ -73,11 +76,13 @@ its active-run view is derived from real run records.
 Keep one registry/scheduler owner. Monitoring requires a real run or pending request
 and explicit user intent; an unchanged running state stays quiet. A bounded,
 evidence-based repair is permitted within authorization, with at most three attempts
-for the same failure and phase unless additional attempts are approved.
+for the same failure and phase across handoffs, subject to stricter budget or gate limits. Stop at the limit unless additional attempts are approved.
+
+On resumption, reconcile the live job, recorded state and last handled event in [07](07_experiment_tracker.md) before submitting anything. A child can exit successfully while the runner reports a missing output. Keep the recorded failure and withhold the affected batch from aggregation.
 
 Record estimates, uncertainty, failures, contradictions, resource use and provenance
 in 08. `result-to-claim` assigns promote, weaken, reject or collect-more-evidence
-to the relevant claims. Group quantitative analyses by the correct independent unit.
+to the relevant claims. Use the independent unit defined in 05. Preserve pairs and clusters. For multiple tasks, apply the planned weights and scale, then show the individual differences and missing runs alongside the aggregate.
 
 If an ablation warrants a component change, compare the candidate with the current
 version under the frozen selection rules. Reuse existing evidence or run the smallest
@@ -131,6 +136,8 @@ python .agents/skills/paper-audit/scripts/revision.py diff old.pdf new.pdf --pre
 
 Use verified venue requirements from 02. For repeated builds lacking dependency tracking, register only verified outputs with `figure_links.py record OUTPUT INPUTS...`. Run `figure_links.py check --output OUTPUT` after an input changes. Gate mode checks links for registered manuscripts. Rebuild and verify affected outputs before updating a binding. Unregistered inputs still need review. For implementation details see the figure skill’s `references/publication_checklist.md` and paper-audit’s `references/AUDIT_GUIDE.md`.
 
+When editing diagrams, route connectors before placing labels. Check collisions within each panel and after export at manuscript width. Preserve intentional overlays.
+
 ## Stage 4 — Draft and verify the manuscript
 
 ### Bound manuscript values
@@ -149,6 +156,18 @@ python .agents/skills/paper-audit/scripts/bind_result_values.py check --project 
 ```
 
 One generated TeX file carries all declared values. Use number for a value already on its reporting scale. Fraction-as-percent multiplies by 100 and adds a percent sign. Round to the declared decimal places (ties to even). Check the source calculation, unit, denominator and displayed PDF. Only explicit bindings are covered by this numerical check.
+
+### Review a revised LaTeX manuscript
+
+Follow changed numbers or terms through the text, tables, captions, appendix and any reviewer response. Match the dataset, split and model version before changing an occurrence. Recompute differences and rankings from unrounded results.
+
+After a successful build with the project's engine and bibliography workflow, screen the final engine log from that build. Replace the example path with the actual log.
+
+```bash
+python -B .agents/skills/paper-audit/scripts/revision.py tex-log paper/build/main.log
+```
+
+Use a single engine log. Exit 0 means no recognized issue, 1 calls for review and 2 means the check could not finish. Check the PDF directly for numbering, links and layout. After moving a float, inspect the original and new locations and adjacent pages until pagination stabilizes. See [11](11_pre_submission_audit.md).
 
 ### Drafting and review
 

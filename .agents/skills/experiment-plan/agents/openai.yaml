@@ -1,6 +1,6 @@
 interface:
   display_name: "Experiment Plan"
   short_description: "Claim-driven experiment plans and evaluation contracts"
-  default_prompt: "Use $experiment-plan to help with this task."
+  default_prompt: "用 $experiment-plan 围绕当前论断设计能区分竞争解释的最小实验，注明判据、预算和停止条件。"
 policy:
   allow_implicit_invocation: true

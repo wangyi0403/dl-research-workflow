@@ -1,12 +1,12 @@
-# DL Research Workflow 4.3
+# DL Research Workflow 4.5
 
 **从研究问题，到证据可追溯的论文。**
 
 [English](README.md) | [简体中文](README_CN.md)
 
-[快速开始](#快速开始) · [科研配色](#同一篇论文系列颜色保持一致) · [完整流程](docs/WORKFLOW.md) · [设计对比](docs/COMPARISON_CN.md)
+[快速开始](#快速开始) · [科研配色](#同一篇论文系列颜色保持一致) · [完整流程](docs/WORKFLOW.md) · [设计借鉴](#设计借鉴) · [项目对照](docs/COMPARISON_CN.md)
 
-![版本](https://img.shields.io/badge/version-4.3.1-2563eb)
+![版本](https://img.shields.io/badge/version-4.5.0-2563eb)
 ![核心技能](https://img.shields.io/badge/core_skills-18-16a34a)
 ![Agent入口](https://img.shields.io/badge/agents-Codex_%7C_Claude_Code_%7C_generic-7c3aed)
 ![许可](https://img.shields.io/badge/license-MIT-475569)
@@ -15,7 +15,7 @@
 
 ![从研究范围到本地投稿包的七个阶段，标明六个科学检查点](resources/workflow-cn.png)
 
-**结果改变后，先定位受影响的内容。** [数值绑定](docs/06_result_tables.md#从结果表引用稿件数值)可以检查摘要、正文和图注引用的 CSV 单元格。图表依赖检查可以找出需要重绘的图和待重新编译的稿件。返修时可[比对排版前后差异、定位批注和核对回复摘录](docs/11_pre_submission_audit.md)。
+**一次实验更新，哪些地方要跟着改？** 假设甲站准确率从 93.2% 改为 94.1%，乙站仍为 93.2%。用[数值绑定](docs/06_result_tables.md#从结果表引用稿件数值)更新甲站的引用，再复核摘要、图注和回复信中的手动填写的数字与提升幅度。甲站提高了 0.9 个百分点，乙站的同值记录应保留。[返修检查](docs/11_pre_submission_audit.md)可帮助定位变化页和末轮编译仍未解决的引用。
 
 ## 这套模板解决什么问题？
 
@@ -97,31 +97,20 @@ python .agents/skills/scientific-figure-making/scripts/paper_palette.py --paper 
 
 这条命令把系列映射写入 `resources/palette-main.json`，加 `--preview` 可只看建议。后续按 ID 取色，即使图例换序、只画部分系列或改为柱状图，原来的颜色也不变。多篇论文使用不同的 `--paper`。绘图代码需读取映射，已有图稿保持原样。详见[绘图规范](docs/FIGURE_STANDARD.md#同稿配色)。
 
-## 与已有项目有什么区别？
+## 设计借鉴
 
-这套模板在科研实践中借鉴了 Nature Skills、K-Dense、AI Research Skills、Academic Research Skills，以及自动化研究和文献综述项目的设计经验。它把这些经验组织成研究者主导的项目流程：**问题 → 实验协议 → 实际运行 → 证据 → 图表 → 稿件**，由 Stage 0–6、Gate A–F 和统一记录承接。
+这套模板借鉴了 20 多个科研与写作项目。下表按研究者需要做的决定列出代表来源。每项做法都落在已有的项目记录或检查工具里。
 
-| 设计借鉴来源 | 借鉴的侧重 | 在本模板中的组织方式与区别 |
+| 科研环节 | 代表项目 | 在本模板中的用法 |
 |---|---|---|
-| [AI Scientist-v2](https://github.com/SakanaAI/AI-Scientist-v2) | 自主研究与实验迭代 | 把探索推进落实为有预算、停止条件与产物核验的阶段流程 |
-| [ScientistTwo](https://scientist-two.github.io/) | 小规模筛选候选，用消融结果改进方法 | 在开发数据上筛选昂贵候选，按预定的性能和成本要求决定保留、删除或替换部件 |
-| [meta-analysis-skill](https://github.com/O0000-code/meta-analysis-skill) | 人工校准文献提取字段，用统计脚本复算 Meta 分析 | 先用代表性论文找出容易误读的字段，再按字段复核；合并效应量可追溯到原文读数与脚本输出 |
-| [Agent Laboratory](https://github.com/SamuelSchmidgall/AgentLaboratory) | 文献—实验—报告的角色协作 | 交接携带问题、论断和运行 ID，主控核验后整合 |
-| [AI-Researcher](https://github.com/HKUDS/AI-Researcher) | 连接选题、研究执行与论文的端到端流程 | 用项目内记录接续全流程，保留工具替换和研究者决定 |
-| [AI Research Skills](https://github.com/Orchestra-Research/AI-Research-SKILLs) | 可复用科研技能与研究构思视角 | 围绕 Stage 0–6、Gate A–F 组织18项核心；问题质量参考保留来源 |
-| [K-Dense Scientific Agent Skills](https://github.com/K-Dense-AI/scientific-agent-skills) | 系统文献流程、引文核验与科学可视化 | 文献服务于可检验论断，图表关联真实运行和数据；不要求装完整技能库 |
-| [Nature Skills](https://github.com/Yuan1z0825/nature-skills) | 结构化文献处理、学术表达与科研绘图流程 | 把文献、论断、图表和稿件接入统一阶段记录与核验规则 |
-| [Academic Research Skills](https://github.com/Imbad0202/academic-research-skills) | 研究—写作—审阅—修订的闭环 | 审阅结论绑定稿件版本，修复后重验受影响的 Gate |
-| [PaperOrchestra](https://github.com/Ar9av/PaperOrchestra) | 技能驱动的论文流水线与质量评估 | 按具体风险选择审阅视角，以实际证据和修订闭环验收 |
-| [Best-Paper-Writing-Skill](https://github.com/gulucaptain/Best-Paper-Writing-Skill) | 按论证任务选择范例 | 在 09 记录要借鉴的推理步骤与前提，用本研究的证据决定措辞 |
-| [PaperDraw](https://github.com/xzx34/PaperDraw) | 构图、校对与入稿 | 用相同科学内容比较构图，在论文实际栏宽下复核 |
-| [Papilot](https://github.com/PapilotAI/papilot) | 从排版页定位修订 | 把问题关联到原稿位置，修改后复核成稿与回复 |
-| [paper-ai-detector](https://github.com/chengqing198-lang/paper-ai-detector) | 定位段落风格变化 | 将语气突变的段落交给作者复核，不凭评分判断作者身份 |
-| [Tavotto](https://github.com/Tavotto/Tavotto) | 多面板排版与局部编辑 | 按最终尺寸检查面板和图例，单独核对样式调整前后的数据与坐标范围 |
+| 研究构思 | [AI Scientist-v2](https://github.com/SakanaAI/AI-Scientist-v2)、[ResearchStudio](https://github.com/microsoft/ResearchStudio/tree/main/ResearchStudio-Idea)、[POPPER](https://github.com/snap-stanford/POPPER) | 找出最强替代解释，设计预测结果不同的对照。 |
+| 文献与证据 | [K-Dense Scientific Agent Skills](https://github.com/K-Dense-AI/scientific-agent-skills)、[Nature Skills](https://github.com/Yuan1z0825/nature-skills)、[meta-analysis-skill](https://github.com/O0000-code/meta-analysis-skill/tree/115ccdf19d06714b31627beba607f0f174b28225) | 把论断连到原文位置，复算综合结果。 |
+| 数据与实验 | [walkforward-guard](https://github.com/neeljshah/walkforward-guard)、[Polaris](https://github.com/ZJU-REAL/Polaris)、[CheckList](https://github.com/marcotcr/checklist) | 按可用时刻重算特征，核对中断作业后再决定是否重跑。 |
+| 结果与复现 | [rliable](https://github.com/google-research/rliable)、[PaperBench](https://github.com/openai/frontier-evals/tree/main/project/paperbench)、[showyourwork](https://github.com/showyourwork/showyourwork) | 列出各任务差异，检查独立复算值是否落在预定容差内。 |
+| 写作与配图 | [Best-Paper-Writing-Skill](https://github.com/gulucaptain/Best-Paper-Writing-Skill)、[PaperDraw](https://github.com/xzx34/PaperDraw)、[AutoIllustrate](https://github.com/SakanaAI/AutoIllustrate) | 按论证需要组织段落，在稿件实际栏宽检查图中连线和标签。 |
+| 返修与交付 | [TexAgentBench](https://github.com/xrh917/Texagent-aaai)、[Papilot](https://github.com/PapilotAI/papilot)、[Tavotto](https://github.com/Tavotto/Tavotto) | 追踪跨文件修改，复查末轮日志、变化页与审稿回复。 |
 
-文献工作流还借鉴了 Research Literature Review、AIPOCH Systematic Review、Medical Imaging Review 和 Research Superpower。逐项对应见[完整设计对比](docs/COMPARISON_CN.md)。
-
-这里说明设计借鉴及本模板的实现重点；**设计借鉴、材料改编和随包提供代码是不同关系**。18项核心的实际范围见[来源与收录范围](docs/ECOSYSTEM_CN.md)，改编材料的归属见[NOTICE](NOTICE.md)。比较不代表统一实验下的性能或论文质量排名。
+[完整项目对照](docs/COMPARISON_CN.md)列出更多来源和具体用法。公开版提供 [18 个核心技能](docs/ECOSYSTEM_CN.md)，初始化时不会自动安装表中的项目。随包改编材料的归属与许可见 [NOTICE](NOTICE.md)。
 
 ## 仓库内容
 

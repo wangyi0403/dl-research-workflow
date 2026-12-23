@@ -17,8 +17,9 @@ Academic references remain identified in their source notes. Full published
 papers, private manuscripts, datasets, model weights and third-party accounts are
 not included. A linked research project is not automatically a copied dependency.
 
-The maintainer acknowledges Nature Skills, K-Dense and the research/literature
-projects mapped in `docs/COMPARISON.md` as design influences. This is distinct
-from the material-level adaptations above and from bundling a complete upstream
-codebase; it does not imply upstream endorsement. Users independently configure
+The [English](docs/COMPARISON.md) and [Chinese](docs/COMPARISON_CN.md) design
+comparisons credit projects that informed the workflow. In particular, Polaris,
+POPPER, PaperBench, TexAgentBench, AutoIllustrate, rliable and walkforward-guard
+informed the review and verification procedures. Their software and datasets
+are not redistributed here. References do not imply endorsement. Users configure
 and authorize any tools or services they choose to use.

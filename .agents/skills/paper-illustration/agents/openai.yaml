@@ -1,6 +1,6 @@
 interface:
   display_name: "Paper Illustration"
   short_description: "Create scientific diagrams and method illustrations."
-  default_prompt: "Use $paper-illustration to help with this task."
+  default_prompt: "用 $paper-illustration 按稿件内容与目标尺寸制作科研插图，核对科学关系和可编辑图源。"
 policy:
   allow_implicit_invocation: true

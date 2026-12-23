@@ -23,6 +23,29 @@ class RevisionTests(unittest.TestCase):
         self.paper = Path("paper")
         self.paper.mkdir()
 
+    def test_engine_log_boundaries(self):
+        log = self.paper / "main.log"
+        header = "This is XeTeX, Version 3.14\n"
+        output = "Output written on main.pdf (2 pages).\n"
+        warning = "LaTeX Warning: Citation 'key' on page 1 undefined on input line 3.\n"
+        log.write_text(header + output, encoding="utf8")
+        self.assertEqual(revision.tex_log(log)["findings"], [])
+        for invalid in ("", header + warning, header + warning + output + header + output):
+            log.write_text(invalid, encoding="utf8")
+            with self.assertRaises(ValueError):
+                revision.tex_log(log)
+
+    def test_engine_log_reports_persistent_diagnostics(self):
+        log = self.paper / "main.log"
+        log.write_text("This is LuaHBTeX, Version 1.17\n"
+                       "LaTeX Warning: There were undefined references.\n"
+                       "warning (pdf backend): ignoring duplicate destination with the name 'page.1'\n"
+                       "Missing character: There is no x in font.\n"
+                       "LaTeX Warning: Label(s) may have changed. Rerun to get cross-references right.\n"
+                       "Output written on main.pdf (1 page).\n", encoding="utf8")
+        self.assertEqual([(f["kind"], f["line"]) for f in revision.tex_log(log)["findings"]],
+                         [("unresolved", 2), ("duplicate", 3), ("glyph", 4), ("rerun", 5)])
+
     def test_stage_and_characters(self):
         original = self.paper / "draft.md"
         original.write_text("α and μm and ΔT", encoding="utf8")

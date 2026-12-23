@@ -18,6 +18,12 @@ Choose the goal first: detecting an effect, estimating with useful precision, eq
 - Use simulation when a credible data-generating model and the actual planned analysis are available and simpler approximations omit material structure. Check numerical failures and Monte Carlo error, and null error control for test-based power; simulation precision does not validate its scientific assumptions.
 - After observing the results, interpret the effect estimate and its uncertainty. Do not use power computed from the observed effect as independent evidence that a study was adequate or a null effect was established.
 
+## Repeated decisions and tasks
+
+For an adaptive sequence, specify which outcomes stop, continue or invalidate the test before seeing them. For confirmatory decisions at several looks, justify error control under the dependence and stopping rule. Otherwise treat data-driven follow-ups as exploratory and reserve independent confirmation. Keep all looks, including failures.
+
+For a fixed benchmark, keep tasks fixed and resample independent units within tasks when justified. Preserve matched pairs and shared clusters across tasks. Resample tasks only for a defensible task population. On a common scale, a prespecified interquartile mean can limit the influence of extremes. Specify the weighting and trimming unit. Show task-level effects alongside the summary, especially with few tasks or runs.
+
 ## Record and execute
 
 Keep design choices, scale assumptions and the resulting decision in the existing `docs/05_experiment_plan.md` protocol. Put an executed allocation, calculation or simulation script and its output under the project's `experiments/` and `results/` boundaries; link them from 05. Do not create another plan or acceptance gate.

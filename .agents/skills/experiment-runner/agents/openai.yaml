@@ -1,6 +1,6 @@
 interface:
   display_name: "Experiment Runner"
   short_description: "Run deep-learning experiments with local-first verification"
-  default_prompt: "Use $experiment-runner to help with this task."
+  default_prompt: "用 $experiment-runner 核对当前作业及产物，从已验证的位置继续获准的实验，报告异常和下一步。"
 policy:
   allow_implicit_invocation: true

@@ -21,7 +21,7 @@ When an ablation changes a component decision, follow the ablation section of `d
 - Do not establish a mechanism from performance improvement alone; the proposed test must discriminate the claimed explanation from credible alternatives.
 - For a causal effect estimated from observational data, compare the reported estimand, sample, identifying assumptions and diagnostics with the approved design in 05. Record the conditions still needed for the causal interpretation. If the design is unresolved, state the supported descriptive or associational result or the evidence needed for a decision.
 - State the actual tested scope. One site, dataset, condition or seed does not establish a broader transfer claim.
-- Uncertainty and statistical procedures follow the design. Do not invent repetitions or intervals for deterministic results.
+- Check the analysis against 05, including any interim looks. Distinguish seed variability from uncertainty across subjects, sites or tasks. Where runs are paired, compute differences within the planned pairs. Reconcile missing pairs before aggregation. Do not invent repetitions or intervals for deterministic results.
 - Invalid protocols route to design repair or rerun; insufficient evidence requires a narrower claim or more evidence; a defeated premise may require pivot or rejection. Advance manuscript repairs or reruns only within the current task and authorization.
 
 Report the Claim ID table, Gate C decision, unresolved conflicts and smallest verifiable next action.

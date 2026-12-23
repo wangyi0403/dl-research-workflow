@@ -13,7 +13,9 @@ Audit numerical assertions in the manuscript against their traceable research ar
 4. Verify superlatives and deltas against the appropriate comparison set. If several values are attributed to one model, compare their actual variant and protocol across rows and tables, including any `same_as` constraints in 06. A task result may support an engineering claim without supporting a mechanism or generalization claim.
 5. Update the affected “数字与论断核验” rows in the existing `docs/11_pre_submission_audit.md` during a project integrity audit. For a standalone check, return the findings in the requested format. Record the source and owner of each material mismatch; repairs follow the actual editing scope.
 
-For manuscripts using the optional CSV bindings in record 06, run the paper-audit value checker in read-only mode. Inspect the rendered value, denominator, unit and sentence. Mark other numerical claims with their own evidence.
+For changed results follow 11 across files. Recompute dependent deltas, ranks and summaries from verified source precision before rounding. Distinguish percentage points from relative change. Search for unbound prose and translated forms as well as macros. Preserve unrelated equal values, prior versions and quoted baselines. Flag ambiguous ownership for review.
+
+For optional CSV bindings in 06, run the paper-audit checker read-only and inspect the rendered sentence. Direct repairs to the source table or binding as appropriate. Never patch a generated macro by hand.
 
 ## Gate outcome
 

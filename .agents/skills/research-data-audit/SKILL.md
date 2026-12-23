@@ -10,8 +10,9 @@ description: "Audit research data provenance, licensing, schema, quality, leakag
 
 2. Profile schema, units, ranges, missingness, duplicates, class/group balance, and suspicious identifiers.
 3. Test leakage at the actual information boundaries of the design. For predictive models, audit the fit, tuning and assessment splits or folds for shared entities, time or space overlap, and near duplicates as applicable. For other designs, check observation timing or reuse only where it could affect an analysis or comparison.
+   For time-ordered predictions, check each training label was available by the fit cutoff. Derive any exclusion gap from the horizon, release delay and allowed overlap. At representative prediction times, recompute a deterministic feature with and without records unavailable then, including late revisions. Keep the valid training fit and known-ahead inputs fixed. Compare the same entity and time within justified precision. Trace changes through joins, windows and imputation. Agreement at sampled cutoffs cannot clear a transform fitted on future data or validate the split by itself.
 4. Validate label origin, adjudication, uncertainty, and post-outcome information.
 5. Record every derived dataset as a reproducible transformation with input/output hashes. Separate sensitive or licensed data from shareable artifacts.
 6. Pause only the affected use when provenance, permissions or split integrity are unresolved. Identify the missing evidence and continue independent checks.
 
-Update `docs/01_data_analysis.md` with the data-card fields, issue table, split audit, transformation ledger, and approved modeling view. Link unresolved risks to the Stage 1E experiment plan rather than creating parallel audit files.
+Update `docs/01_data_analysis.md` with the data card, material issues, applicable leakage checks, transformations, and the approved analysis or modeling view. Link unresolved risks to the Stage 1E experiment plan rather than creating parallel audit files.

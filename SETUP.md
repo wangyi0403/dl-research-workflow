@@ -62,6 +62,12 @@ The public distribution includes only the 18-core catalog. Additional domain ski
 
 Place research inputs in `data/`, reference originals in `literature/`, and manuscripts and citation libraries in `paper/`. Record the question, library scope, data boundaries, evidence targets, budget, permissions and next gate in `00_start.md`. Then ask the assistant to follow the appropriate workflow stage. Initialization does not launch experiments or schedule monitoring.
 
+## Existing studies
+
+A study keeps the version it was created with. Compare `VERSION` and `skill-manifest.json` before applying changes. The `add` command is for profiles from the same version. To adopt selected changes, initialize a separate study, compare the relevant files and preserve the original study's custom skills, records, data and manuscript. Check the merged workflow against the study's actual outputs.
+
+For a LaTeX submission, the writing profile includes the [final log check](docs/WORKFLOW_EN.md#review-a-revised-latex-manuscript). It reads an existing engine log. Use the project's own TeX installation to build the PDF.
+
 ## Check the package
 
 ```bash

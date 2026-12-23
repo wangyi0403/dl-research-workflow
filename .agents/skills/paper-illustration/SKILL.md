@@ -84,5 +84,6 @@ Before final production, verify the figure contract addresses:
 | File | Open when |
 |------|-----------|
 | `references/figure-type-selection.md` | Deciding which figure type fits the content. |
+| `references/ai-reference-to-pptx.md` | Laying out editable PowerPoint panels, checking label collisions and reviewing exported connectors. |
 | `references/architecture-patterns.md` | Choosing visual layout. 7 common scientific figure motifs (pipeline, comparison, zoom-in, etc.) with rules and anti-patterns. |
 | `references/color-palette.md` | Selecting a project-appropriate accessible palette and checking grayscale interpretation. |

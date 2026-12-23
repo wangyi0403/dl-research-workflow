@@ -5,9 +5,7 @@ description: "Run planned local-first training or evaluation with provenance and
 
 # Experiment Runner
 
-Execute approved experiments from immutable configuration to verified artifacts. Start with
-the current project environment and a minimal local smoke; remote or paid execution is an
-explicitly authorized extension, not the default.
+Execute approved experiments from immutable configuration to verified artifacts. For an existing job start with its state in 07 and the resumption checks in step 4. Reuse a valid smoke test for unchanged conditions.
 
 ## Inputs
 
@@ -27,8 +25,12 @@ Keep reusable dataset preparation in `data/`. Place model, training, evaluation 
 
 1. Read the project `AGENTS.md`, environment files, entry points, configs, tests, registry,
    data boundary, and expected outputs.
-2. Detect the active project environment and available hardware. Do not assume a global Conda
-   environment, reconfigure global package mirrors, or install into an unrelated interpreter.
+2. Detect the active project environment and, for resource-sensitive work, reuse an available
+   project/environment detector or targeted read-only probes. Separate host inventory from
+   process/container/scheduler allocation and runtime-usable resources; a visible GPU is not
+   proof that the project framework can use it. Missing observations remain unknown, not unlimited.
+   Do not assume a global Conda environment, reconfigure global package mirrors, or install into
+   an unrelated interpreter.
 3. Resolve the exact claim, config, dataset/split, baseline, metric, seed policy, cost limit,
    and stop condition for the next run.
 
@@ -41,6 +43,12 @@ Keep reusable dataset preparation in `data/`. Place model, training, evaluation 
 4. Distinguish static plausibility from runtime evidence. A lint, import, or compile pass is not
    proof that training or evaluation works.
 
+For a resource-sensitive run, check effective CPU/worker limits, available process memory,
+assigned accelerator memory and free space at the actual input, temporary and output locations.
+Use the project smoke below to establish framework/device usability and measured cost; a hardware
+listing alone does not establish feasibility. Probe only what the workload needs, without stress
+tests or full environment dumps. Record the observations needed for the run, not a second hardware ledger.
+
 ### 3. Local smoke
 
 Run the smallest meaningful authorized check first:
@@ -48,13 +56,13 @@ Run the smallest meaningful authorized check first:
 - tiny or synthetic sample where scientifically valid;
 - one forward pass and backward pass when applicable;
 - one metric calculation and aggregation-unit check;
-- checkpoint save/load round-trip;
+- checkpoint save/load round-trip when a saved model is needed;
 - expected exit code, log, structured metric, and artifact creation.
 
 If local hardware cannot run the smoke, report the exact limitation and obtain authorization
 before using remote or paid compute.
 
-### 4. Formal execution
+### 4. Recorded execution
 
 For a local command without an existing scheduler/registry integration, use `scripts/run_recorded.py` to register STARTING/RUNNING before execution and preserve terminal status, stdout/stderr, config snapshot and output hashes. It refuses reused IDs and pre-existing output paths. Example (paths are project-relative except the resolved Skill script):
 
@@ -63,40 +71,37 @@ python -B <skill-dir>/scripts/run_recorded.py run --project . --id EXP-001 --con
 python -B <skill-dir>/scripts/run_recorded.py status --project . --id EXP-001
 ```
 
-Use a timeout only when termination of this newly launched child is covered by the resource contract. It does not terminate remote jobs or descendant process trees. The status command reads the last recorded state; after a supervisor crash, verify liveness and reconcile the registry from `state.json` before resubmitting. The helper is not a scheduler or a scientific-result validator. Keep the existing scheduler when it already provides these guarantees; do not wrap a program that independently owns the same registry. Record package versions, hardware and checkpoint paths in addition to the helper's defaults.
+Use a timeout only when termination of this newly launched child is covered by the resource contract. It does not terminate remote jobs or descendant process trees. The status command reads the last recorded state and cannot prove liveness. The helper is not a scheduler or a scientific-result validator. Keep the existing scheduler when it already provides these guarantees; do not wrap a program that independently owns the same registry. Record package versions, hardware and checkpoint paths in addition to the helper's defaults.
 
-At successful completion the helper freezes output hashes in `state.json` and, when the registry has these columns, writes `result_sha256` and `state_path`. External schedulers must likewise freeze hashes at completion. For manuscript tables run the project's result builder with `--strict --metric <predeclared-primary-metric>`; do not backfill a historical hash from a changed result. Older registries can use the recorded `log_path/state.json` terminal hashes.
+The helper freezes the declared execution conditions in `state.json.run_metadata` before launching the child, and preserves them through completion. All values are strings matching the registry: `claim_id`, `config_path`, `config_sha256`, `dataset_version`, `split`, `seed`, `code_revision`, `environment`, `hardware`, `command`, `started_at`, `log_path`, and `result_path`. Original Claim attribution stays in the run record; associate additional claims through 03/08 without relabelling execution history. For deterministic work use `--seed not-applicable`, rather than inventing a seed.
 
+At successful completion the helper freezes `output_hashes` and writes `result_sha256` and `state_path` when those registry columns exist. Strict result tables compare the registry labels with `run_metadata`, the terminal `ended_at`, current config bytes and the frozen primary result hash. External schedulers supply an equivalent terminal JSON with `experiment_id`, `status: COMPLETE`, `exit_code: 0`, `config_sha256`, `ended_at`, `run_metadata` and `output_hashes`; point `state_path` to it, or use the conventional `log_path/state.json`. A CSV hash alone does not verify run conditions. These declared version labels do not prove the actual code/data contents; retain the input fingerprints and project evaluation checks required by 01/05.
 
-1. Launch in the approved local or remote environment with the immutable run ID and config.
-2. For SSH, SLURM, cloud, or paid GPU, check existing authorization for destination, resources, upload scope, command and recovery/termination method. Request only missing or changed scope before launch.
-3. Monitor concise completion and error signals at a fixed sensible interval; do not churn on
-   full logs or repeatedly shorten polling.
-4. Accept evidence only from the same real run: exit code, log, checkpoint, structured metrics,
-   config hash, code revision, dataset/split, environment, and hardware.
-5. Fill result tables and tracker with paths and provenance, including failed and null results.
+1. Before launch, check the approved destination, inputs, command, resource ceilings and recovery scope. For remote or paid work, confirm coverage of transfers and termination. Request only missing scope.
+2. On resumption, reconcile the run ID, live job identity, state and the last handled event in 07. If they disagree, resolve the conflict before launching or retrying. Observe an active run through the existing supervisor at the agreed cadence.
+3. Launch only a pending authorized run with its own immutable ID and config. Apply the same monitoring rules. For a terminal event follow 07, including any unverified outputs and failed runs.
+4. Use the 06 batch command with `--strict`, the planned metrics and an `--expect-run` for each expected new run. Route historical evidence through the retrospective audit in 06.
 
 ### 5. Diagnose and recover
 
 1. Diagnose from the traceback, logs, metrics, config, data, and resource evidence.
 2. Propose the smallest causal repair. Do not blindly divide learning rate, increase epochs,
    change the split, or weaken evaluation until a target metric appears.
-3. Any repair creates a new immutable config and run ID linked to the failed run.
-4. Make at most three evidence-based repairs for the same fault and stage, cumulatively across run IDs and handoffs; then stop that path and obtain any additional authorization.
+3. Before another attempt, check the cumulative fault count in 07, the applicable WORKFLOW limit and remaining budget. A repair that requires rerunning uses a new immutable config snapshot and ID linked to the failure. Correct a registry mismatch from the original evidence without relaunching.
 
 ### 6. Verify and hand off
 
 - Verify expected artifacts, metric definitions, checkpoint readability, result-table agreement,
   and experiment-registry completeness.
+- Before reusing a required checkpoint/prediction file or packaging a promised artifact, compare that selected file with its producing run's frozen hash. For this helper use `python -B <skill-dir>/scripts/run_recorded.py verify --project . --id EXP-001 --artifact <project-relative-file>`; repeat `--artifact` for other required files. It reads the helper's conventional `results/logs/<id>/state.json`; a custom scheduler state uses that scheduler's equivalent check. This read-only check rejects a missing, changed or undeclared output. It does not load the model, recompute metrics or verify unrelated large files during every table build. Record the producer ID/hash as the downstream input.
 - Report what was statically checked, smoke-tested, and formally executed as separate evidence.
 - Continue to Gate C only when protocol integrity holds; otherwise route to rerun, design repair,
   claim weakening, or Stage 1.
 
 ## Completion report
 
-For every run report: run ID, claim, status, config/hash, environment/hardware, dataset/split,
-seed, command, duration, exit code, log, outputs/checkpoint, metrics/uncertainty, deviation,
-diagnosis, and next action.
+Link the run record for execution details. Report the run ID, claim, verified outcome,
+material deviations or gaps, and next action. Keep scientific interpretation in 08.
 
 ## References
 

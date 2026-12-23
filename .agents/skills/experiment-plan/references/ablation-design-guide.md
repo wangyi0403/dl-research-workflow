@@ -1,78 +1,28 @@
-# Ablation Design Guide
+# Ablation and Intervention Design
 
-## Why Ablations Matter
+Use a removal, replacement or controlled intervention when it can resolve a claim about a design choice. Not every module, parameter or paper requires an ablation, and a scoped empirical gain does not require a new mechanism claim.
 
-Ablations answer: "Did each component of your method actually help?"
-Without them, reviewers assume you threw everything in and only the simplest part mattered.
+## Define what can be learned
 
-## Core Principles
+State the claim, favored explanation and credible rival, the intervention and their different predictions under the same conditions. A lower score after removing a component shows dependence under that intervention; it does not alone identify why the component helps.
 
-### 1. One Ablation = One Hypothesis
+Removal can also change capacity, optimization, inputs, compute or interfaces. Select a matched replacement, relevant control or additional readout when those changes leave the intended explanation unresolved. A joint removal can test an interaction; a single removal does not automatically isolate every causal effect.
 
-Each ablation tests a specific claim:
-- "Module A improves accuracy by handling edge cases" → Remove A, measure degradation on edge cases
-- "Module B reduces computation" → Remove B, measure runtime increase
-- "Loss term L prevents overfitting" → Remove L, measure train/val gap
+Example: a physics penalty might help through generic regularization. Compare it with a matched penalty that removes the physical relation while preserving scale and optimization budget. Verify the control really breaks the relation and remains trainable. A failed control leaves the mechanism unresolved. If both improve similarly, report the gain without attributing it to the physical relation.
 
-### 2. Full Model as Baseline
+## Select a sufficient design
 
-Always compare against **Full Model** (your complete method), not against the weakest variant:
-```
-Full Model: 85.3%  ← baseline for all ablations
-- Module A:  82.1%  (Δ = -3.2)  → A contributes +3.2
-- Module B:  84.0%  (Δ = -1.3)  → B contributes +1.3
-- Both A & B: 78.5% (Δ = -6.8) → Combined effect > sum of parts
-```
+| Question | Possible comparison |
+|---|---|
+| Does this operation matter under the stated protocol? | Valid removal or a functionally defined control |
+| Does the proposed form improve on a standard alternative? | Relevant replacement under a fair selection/resource budget |
+| Do two components interact? | An appropriate joint/factorial comparison and interaction readout |
+| Is the result sensitive to a parameter, sample size or workload? | A justified range covering the claimed operating regime |
 
-### 3. Ablation Depth by Contribution Type
+These are options, not a required experimental battery. Do not interpret a numerical difference or an apparent non-additivity as identified synergy without the corresponding definition, design and uncertainty treatment.
 
-| Contribution Type | Minimum Ablation |
-|-------------------|-----------------|
-| New module | Remove module; replace with identity/ skip connection |
-| New loss term | Train with λ=0 for that term |
-| New data augmentation | Train without it |
-| New architecture component | Replace with standard alternative |
-| New training strategy | Train with standard strategy |
+## Freeze and report
 
-### 4. Common Ablation Patterns
+In 05, record intervention, valid comparison, analysis unit, exact readout, uncertainty when applicable, cost and outcomes that change the decision. Preserve protocol deviations and failure conditions. Sample size, repetition and compute allocation follow that contract, without a universal significance requirement or percentage of GPU hours.
 
-**Component removal**: Train with component removed, all else equal.
-```
-Full Model → Full - Module A → Full - Module B → Full - Both
-```
-
-**Component replacement**: Replace your component with a standard alternative.
-```
-Your Attention → Standard Self-Attention → No Attention
-```
-
-**Hyperparameter sensitivity**: Vary key hyperparameters; show performance is stable.
-```
-Learning rate: [1e-5, 5e-5, 1e-4, 5e-4] → all within 2% of best
-```
-
-**Data scaling**: How does performance change with more/less data?
-```
-Train with 25% / 50% / 75% / 100% of data
-```
-
-**Model scaling**: How does performance change with model size?
-```
-Vary hidden dim: 64 / 128 / 256 / 512
-```
-
-## Anti-Patterns
-
-1. **Only ablating the weakest component.** Reviewers notice when you skip the hard ablation.
-2. **Ablation that doesn't isolate.** "Remove A and B together" — now you don't know which mattered.
-3. **Rebuttal-only ablations.** If an ablation is obvious, do it before submission, not in rebuttal.
-4. **Non-monotonic claims.** "Module X helps on dataset A but hurts on B" — this needs explanation, not hiding.
-
-## Checklist
-
-- [ ] Every module has a corresponding removal experiment
-- [ ] Every loss term has an ablation (λ=0)
-- [ ] At least one component-replacement ablation (vs. standard alternative)
-- [ ] Hyperparameter sensitivity reported for key parameters
-- [ ] Statistical significance reported for all ablations
-- [ ] GPU hours budgeted for ablations (typically 30-40% of total)
+Run the smallest authorized set that can answer the question, then report both supporting and contrary evidence at its actual scope. If competing predictions coincide, retain only the performance or dependence claim the experiment can support. Do not demand a full ablation suite to repair a wording-only problem.

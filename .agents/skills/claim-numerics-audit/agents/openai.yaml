@@ -1,6 +1,6 @@
 interface:
   display_name: "Claim Numerics Audit"
   short_description: "Check manuscript values against recorded results and units."
-  default_prompt: "Use $claim-numerics-audit to help with this task."
+  default_prompt: "用 $claim-numerics-audit 从稿件数字追溯到源表或原文，标出遗漏的联动项和应保留的同值项。"
 policy:
   allow_implicit_invocation: true

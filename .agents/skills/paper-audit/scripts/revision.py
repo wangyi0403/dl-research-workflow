@@ -317,9 +317,36 @@ def anchors(pdf, annotated=None, target=None):
     return results
 
 
+# Inspect only the final engine log, so first-pass warnings cannot leak into the report.
+TEX_ISSUES = {
+    "error": r"^! |:\d+: (?:.{0,80}Error:|Undefined control sequence|Emergency stop)|Fatal error occurred",
+    "unresolved": r"(?:Reference|Citation|Hyper reference)\b.*\bundefined|undefined (?:references|citations)",
+    "duplicate": r"multiply[- ]defined|destination with the same identifier|duplicate destination|destination .* already used",
+    "rerun": r"\brerun (?:to get|LaTeX|to resolve)|(?:Please|must) .*(?:\(re\))?run (?:BibTeX|Biber)|Label\(s\) may have changed",
+    "glyph": r"^Missing character:",
+}
+
+
+def tex_log(path):
+    lines = path.read_text(encoding="utf-8-sig", errors="replace").splitlines()
+    header = re.compile(r"^This is (?:pdfTeX|XeTeX|Lua(?:HB)?TeX)(?:,|\s)")
+    if not lines or not header.match(lines[0]) or any(header.match(s) for s in lines[1:]):
+        raise ValueError("Expected one TeX engine log, not a combined transcript")
+    findings = []
+    for kind, pattern in TEX_ISSUES.items():
+        match = re.compile(pattern, re.I).search
+        for number, line in enumerate(lines, 1):
+            if match(line):
+                findings.append({"kind": kind, "line": number, "message": line.strip()})
+    if not any(s.startswith("Output written on ") for s in lines):
+        raise ValueError("No output record in the engine log. Check the build and log completeness.")
+    return {"log": str(path), "findings": sorted(findings, key=lambda row: row["line"])}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("tex-log").add_argument("log", type=Path)
     diff = sub.add_parser("diff")
     diff.add_argument("old", type=Path)
     diff.add_argument("new", type=Path)
@@ -339,7 +366,10 @@ def main():
     anchors_cmd.add_argument("--annotated", type=Path)
     anchors_cmd.add_argument("--target", type=Path)
     args = parser.parse_args()
-    if args.cmd == "diff":
+    if args.cmd == "tex-log":
+        report = tex_log(args.log)
+        review = bool(report["findings"])
+    elif args.cmd == "diff":
         if args.old.samefile(args.new) or (args.scope and not args.sources):
             parser.error("Need distinct PDFs and source files for scope checks")
         report = pdf_diff(args.old, args.new, args.preview)

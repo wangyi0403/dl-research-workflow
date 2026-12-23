@@ -9,7 +9,7 @@ Review an existing manuscript against its intended contribution, evidence and co
 
 For manuscripts with CSV-bound results, run `scripts/bind_result_values.py write|check --project .`. Gate mode rejects stale bound values. For multi-file TeX, use the main file and compare the extracted results with the rendered PDF.
 
-Use `scripts/revision.py` for selective comparisons, annotation mapping and reply verification. See [revision checks](references/AUDIT_GUIDE.md#revision-checks).
+Use `scripts/revision.py` to screen the final TeX engine log (`tex-log`), compare revisions, locate annotations and check response excerpts. See [revision checks](references/AUDIT_GUIDE.md#revision-checks).
 
 ## Modes
 

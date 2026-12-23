@@ -10,6 +10,8 @@ This distribution is a focused workflow, not a mirror of every research-skill li
 
 The public core retains explicitly documented references to [Orchestra Research / AI Research Skills](https://github.com/Orchestra-Research/AI-Research-SKILLs) in its question-quality lenses, and adapted prose heuristics from [lieflat-less-ai-tone](https://github.com/larashero3-dotcom/lieflat-less-ai-tone). Their notices are included in `licenses/` and exported to new projects. Academic sources remain identified in the relevant reference files. See [NOTICE](../NOTICE.md).
 
+The [comparison](COMPARISON.md) maps sources to research tasks. Polaris, POPPER, PaperBench, TexAgentBench, AutoIllustrate, rliable and walkforward-guard informed the existing skills and stage guides. Their runtimes, benchmark datasets and external services are outside this distribution.
+
 ## Design influences and bundled scope
 
 The maintainer identifies these projects as design influences. The table separately describes the public distribution boundary; influence does not imply copying a complete toolkit. See the [design comparison](COMPARISON.md) for the mapping. Ranking labels can be ambiguous; the linked repository identifies each reference.
@@ -35,4 +37,4 @@ The K-Dense text provenance is supported by the historical [literature-review fi
 3. Preserve upstream notices and avoid overwriting existing skill identities or project records. Check actual discovery and tools in the selected agent.
 4. Store outputs under the existing question/claim/experiment IDs. A literature skill still needs source verification; a figure skill still needs real data and visual checks.
 
-Repository identities checked on 2026-10-06. Optional capabilities must be verified against the upstream version chosen for the study.
+Optional capabilities must be verified against the upstream version chosen for the study.

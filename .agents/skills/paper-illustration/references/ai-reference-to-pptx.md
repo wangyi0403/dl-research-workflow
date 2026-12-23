@@ -81,6 +81,8 @@ vectors, network nodes, feature stacks, operation symbols and connectors. Use
 native custom paths or editable curves where needed; preserve object grouping
 and meaningful names so later editing is practical.
 
+For crowded panels, reserve space for text at the final size. Route each edge between its intended ports, then position its label from the actual path. Check visible text bounds against other labels, arrowheads and unrelated shapes. Exclude intentional containment and masks. Resolve collisions in the panel before composition and recheck the export at manuscript width.
+
 Keep source photos and Python plot exports as independent replaceable panels.
 Do not reconstruct their underlying evidence through generative image editing.
 Use vector plot exports when the presentation and final PDF preserve them;

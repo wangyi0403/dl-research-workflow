@@ -10,6 +10,8 @@
 
 公开核心的问题质量指导明确参考了 [Orchestra Research / AI Research Skills](https://github.com/Orchestra-Research/AI-Research-SKILLs) 的构思视角，学术表达指导改编了 [lieflat-less-ai-tone](https://github.com/larashero3-dotcom/lieflat-less-ai-tone) 的部分保守结构规则。两份许可保存在 `licenses/`，并随新项目导出；学术参考保留在相关技能文件中。详见 [NOTICE](../NOTICE.md)。
 
+[项目对照](COMPARISON_CN.md)按科研任务说明借鉴来源。Polaris、POPPER、PaperBench、TexAgentBench、AutoIllustrate、rliable 和 walkforward-guard 提供了设计思路。公开版把这些做法写进既有技能和阶段文档，未捆绑上游运行环境、评测集或外部服务。
+
 ## 设计借鉴与随包范围
 
 下表列出维护者确认的设计借鉴来源，并说明公开仓库的收录范围。设计借鉴不等同于复制完整工具库；具体借鉴与本模板的区别见[设计对比](COMPARISON_CN.md)。第三方排行名称可能有歧义，以链接仓库为准。
@@ -35,4 +37,4 @@ K-Dense 来源可对照其历史 [literature-review 文件](https://github.com/K
 3. 保留许可，保护已有技能身份和科研记录，并在所用 Agent 中核验实际发现与工具调用。
 4. 输出继续关联已有问题、论断和实验 ID。文献技能仍需原文核验，绘图技能仍需真实数据与视觉检查。
 
-仓库标识核验日期：2026-10-06。选配能力按项目所选上游版本另行核验。
+选配能力按项目所选上游版本另行核验。

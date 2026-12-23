@@ -1,6 +1,6 @@
 interface:
   display_name: "Result To Claim"
   short_description: "Match verified results to defensible manuscript claims"
-  default_prompt: "Use $result-to-claim to help with this task."
+  default_prompt: "用 $result-to-claim 按预定协议核对结果与不确定性，说明各项证据支持的结论和适用范围。"
 policy:
   allow_implicit_invocation: true

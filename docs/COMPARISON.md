@@ -19,29 +19,49 @@ Its key choices are inspectable in the actual files below.
 
 ## Design influences and implementation
 
-The projects below informed this template's design. The influences concern research progression, literature handling, skill organization, figure/manuscript alignment and review/repair. The table maps those ideas to inspectable implementation choices. The distribution keeps its focused 18-skill core and project records; running every upstream project is not required.
+The tables group 27 projects by the research decisions they inform. Each row connects an upstream idea to a check, record or practice in the public workflow. The [distribution guide](ECOSYSTEM.md) identifies the material included with the 18 core skills.
+
+### Questions and literature
 
 | Design influence | Pattern considered | How this template organizes it |
 |---|---|---|
-| [AI Scientist-v2](https://github.com/SakanaAI/AI-Scientist-v2) | Autonomous research and experimental iteration | Stage-based progress with budgets, stop rules and checked artifacts |
-| [ScientistTwo, §§3.2–3.4](https://arxiv.org/html/2609.19644v1#S3.SS2) | Screen candidates on a subset and revise a method after ablation | Plan selection criteria in [05](05_experiment_plan.md), record which components to keep or change in [08](08_analysis.md), and update the adopted method in [04](04_methodology.md) |
-| [meta-analysis-skill](https://github.com/O0000-code/meta-analysis-skill/tree/115ccdf19d06714b31627beba607f0f174b28225) | Calibrate extraction against human readings and compute pooled results with statistical scripts | Define extraction and pooling in [05](05_experiment_plan.md), trace inputs, conversions and the rerun command in [06](06_result_tables.md), and interpret discrepancies and pooled estimates in [08](08_analysis.md) |
-| [Agent Laboratory](https://github.com/SamuelSchmidgall/AgentLaboratory) | Literature–experiment–report role collaboration | Handoffs carry question, claim and run IDs; the lead agent verifies integration |
-| [AI-Researcher](https://github.com/HKUDS/AI-Researcher) | Connecting ideas, research execution and manuscripts | Persistent project records across stages, with replaceable tools and researcher decisions |
-| [AI Research Skills](https://github.com/Orchestra-Research/AI-Research-SKILLs) | Reusable research skills and ideation lenses | 18 focused skills organized around Stage 0–6 and Gate A–F; question-quality references retain attribution |
-| [K-Dense Scientific Agent Skills](https://github.com/K-Dense-AI/scientific-agent-skills) | Systematic literature workflows, citation checks and scientific visualization | Literature supports testable claims; figures trace to recorded runs and data without requiring the whole library |
-| [Nature Skills](https://github.com/Yuan1z0825/nature-skills) | Structured literature processing, academic expression and figure workflows | Literature, claims, figures and manuscripts connect through shared stage records and checks |
-| [Academic Research Skills](https://github.com/Imbad0202/academic-research-skills) | Research–writing–review–revision loops | Review findings bind to manuscript versions; repairs recheck affected gates |
-| [PaperOrchestra](https://github.com/Ar9av/PaperOrchestra) | Skill-based paper pipelines and quality assessment | Review perspectives follow the actual risk, with evidence and completed repairs as acceptance criteria |
-| [Best-Paper-Writing-Skill](https://github.com/gulucaptain/Best-Paper-Writing-Skill) | Exemplars matched to the purpose of a passage | The paper plan records how an example builds its argument and which assumptions the current evidence supports. [09](09_paper_plan.md) · [paper-write](https://github.com/wangyi0403/dl-research-workflow/blob/v4.3.1/.agents/skills/paper-write/references/paragraph-flow.md) |
-| [PaperDraw](https://github.com/xzx34/PaperDraw) | Figure planning and proofing | Compare layouts with the scientific content held fixed and inspect the result at manuscript column width. [10](10_figure_report.md) · [FIGURE_STANDARD](FIGURE_STANDARD.md) |
-| [Papilot](https://github.com/PapilotAI/papilot) | Revisions anchored to the rendered page | Trace comments to source locations and verify the revision against the rendered paper and response. [11](11_pre_submission_audit.md) · [paper-audit](https://github.com/wangyi0403/dl-research-workflow/blob/v4.3.1/.agents/skills/paper-audit/references/AUDIT_GUIDE.md) |
-| [paper-ai-detector](https://github.com/chengqing198-lang/paper-ai-detector) | Local changes in writing style | Use a shift in voice to guide rereading. Authorship is never inferred from a score. [11](11_pre_submission_audit.md) · [academic-humanizer](https://github.com/wangyi0403/dl-research-workflow/blob/v4.3.1/.agents/skills/academic-humanizer/SKILL.md) |
-| [Tavotto](https://github.com/Tavotto/Tavotto) | Multi-panel layouts and local edits | Inspect panels at print size and verify that styling preserves data and axis limits. [10](10_figure_report.md) · [FIGURE_STANDARD](FIGURE_STANDARD.md) |
+| [ResearchStudio](https://github.com/microsoft/ResearchStudio/tree/main/ResearchStudio-Idea) | Decompose a novelty claim for targeted searches | Compare the closest work in [03](03_idea_report.md) and check substantive overlap against source passages. |
 | [Research Literature Review](https://github.com/huangwb8/ChineseResearchLaTeX/tree/main/skills/research-literature-review) | End-to-end literature synthesis and related-work organization | Synthesis feeds the question/evidence map and checked manuscript claims |
 | [AIPOCH Systematic Review](https://github.com/aipoch/medical-research-skills) | Structured search, screening and evidence appraisal | Study-specific inclusion rules and evidence strength; a generic workflow is not a certified medical review |
 | [Medical Imaging Review](https://github.com/luwill/research-skills/tree/main/medical-imaging-review) | Domain-specific questions, methods and literature organization | Data audit and domain-specific evaluation protocols keep comparisons meaningful |
 | [Research Superpower](https://github.com/kthorn/research-superpower) | Literature discovery, screening, citation tracing and synthesis | Search serves research gaps and claim decisions; original-source support enters the records |
+| [meta-analysis-skill](https://github.com/O0000-code/meta-analysis-skill/tree/115ccdf19d06714b31627beba607f0f174b28225) | Calibrate extraction against human readings and compute pooled results with statistical scripts | Define extraction and pooling in [05](05_experiment_plan.md), trace inputs, conversions and the rerun command in [06](06_result_tables.md), and interpret discrepancies and pooled estimates in [08](08_analysis.md) |
+| [K-Dense Scientific Agent Skills](https://github.com/K-Dense-AI/scientific-agent-skills) | Systematic literature workflows, citation checks and scientific visualization | Literature supports testable claims; figures trace to recorded runs and data without requiring the whole library |
+| [Nature Skills](https://github.com/Yuan1z0825/nature-skills) | Structured literature processing, academic expression and figure workflows | Literature, claims, figures and manuscripts connect through shared stage records and checks |
+
+### Research planning and execution
+
+| Design influence | Pattern considered | How this template organizes it |
+|---|---|---|
+| [AI Scientist-v2](https://github.com/SakanaAI/AI-Scientist-v2) | Autonomous research and experimental iteration | Stage-based progress with budgets, stop rules and checked artifacts |
+| [ScientistTwo](https://scientist-two.github.io/) · [Methods §§3.2–3.4](https://arxiv.org/html/2609.19644v1#S3.SS2) | Screen candidates on a subset and revise a method after ablation | Plan selection criteria in [05](05_experiment_plan.md), record which components to keep or change in [08](08_analysis.md), and update the adopted method in [04](04_methodology.md) |
+| [Agent Laboratory](https://github.com/SamuelSchmidgall/AgentLaboratory) | Literature–experiment–report role collaboration | Handoffs carry question, claim and run IDs; the lead agent verifies integration |
+| [AI-Researcher](https://github.com/HKUDS/AI-Researcher) | Connecting ideas, research execution and manuscripts | Persistent project records across stages, with replaceable tools and researcher decisions |
+| [AI Research Skills](https://github.com/Orchestra-Research/AI-Research-SKILLs) | Reusable research skills and ideation lenses | 18 focused skills organized around Stage 0–6 and Gate A–F; question-quality references retain attribution |
+| [POPPER](https://github.com/snap-stanford/POPPER) | Testable implications of a hypothesis | In [05](05_experiment_plan.md), choose a control that separates two predictions. Check that the control worked before interpreting the result. |
+| [walkforward-guard](https://github.com/neeljshah/walkforward-guard) | Truncation checks on time-dependent features | Recompute features at selected cutoffs in [01](01_data_analysis.md). Verify label availability and preprocessing fit boundaries separately. |
+| [Polaris](https://github.com/ZJU-REAL/Polaris) | Step verification and recovery | Reconcile the live job and recorded outputs before retrying in [07](07_experiment_tracker.md). A handoff preserves the repair count. |
+| [rliable](https://github.com/google-research/rliable) | Uncertainty across runs and tasks | Choose the independent units and task weights in [05](05_experiment_plan.md). Show per-task effects alongside the aggregate in [08](08_analysis.md). |
+| [PaperBench](https://github.com/openai/frontier-evals/tree/main/project/paperbench) | Separate implementation, execution and result matching | Set the tolerance in [05](05_experiment_plan.md). Record the outcome for each target tested from a separate copy in [12](12_release_readiness.md). |
+
+### Writing, figures and revision
+
+| Design influence | Pattern considered | How this template organizes it |
+|---|---|---|
+| [Academic Research Skills](https://github.com/Imbad0202/academic-research-skills) | Research–writing–review–revision loops | Review findings bind to manuscript versions; repairs recheck affected gates |
+| [PaperOrchestra](https://github.com/Ar9av/PaperOrchestra) | Skill-based paper pipelines and quality assessment | Review perspectives follow the actual risk, with evidence and completed repairs as acceptance criteria |
+| [Best-Paper-Writing-Skill](https://github.com/gulucaptain/Best-Paper-Writing-Skill) | Exemplars matched to the purpose of a passage | The paper plan records how an example builds its argument and which assumptions the current evidence supports. [09](09_paper_plan.md) · [paper-write](https://github.com/wangyi0403/dl-research-workflow/blob/main/.agents/skills/paper-write/references/paragraph-flow.md) |
+| [PaperDraw](https://github.com/xzx34/PaperDraw) | Figure planning and proofing | Compare layouts with the scientific content held fixed and inspect the result at manuscript column width. [10](10_figure_report.md) · [FIGURE_STANDARD](FIGURE_STANDARD.md) |
+| [Papilot](https://github.com/PapilotAI/papilot) | Revisions anchored to the rendered page | Trace comments to source locations and verify the revision against the rendered paper and response. [11](11_pre_submission_audit.md) · [paper-audit](https://github.com/wangyi0403/dl-research-workflow/blob/main/.agents/skills/paper-audit/references/AUDIT_GUIDE.md) |
+| [paper-ai-detector](https://github.com/chengqing198-lang/paper-ai-detector) | Local changes in writing style | Use a shift in voice to guide rereading. Authorship is never inferred from a score. [11](11_pre_submission_audit.md) · [academic-humanizer](https://github.com/wangyi0403/dl-research-workflow/blob/main/.agents/skills/academic-humanizer/SKILL.md) |
+| [Tavotto](https://github.com/Tavotto/Tavotto) | Multi-panel layouts and local edits | Inspect panels at print size and verify that styling preserves data and axis limits. [10](10_figure_report.md) · [FIGURE_STANDARD](FIGURE_STANDARD.md) |
+| [AutoIllustrate](https://github.com/SakanaAI/AutoIllustrate) | Panel layout and visual inspection | Position labels after routing connectors. Inspect the editable slide and its export at publication width in [10](10_figure_report.md). |
+| [TexAgentBench](https://github.com/xrh917/Texagent-aaai) | Preserve unrelated content during revisions | Trace related statements in [11](11_pre_submission_audit.md), screen the final engine log with `tex-log` and inspect adjacent pages when a float moves. |
 
 ### A concrete example
 

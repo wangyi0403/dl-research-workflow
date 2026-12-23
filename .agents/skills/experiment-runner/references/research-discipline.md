@@ -16,4 +16,4 @@ Distinguish soft budget checks between runs from an enforced job/process timeout
 
 ## Failure and continuation
 
-Diagnose from evidence before changing code. A new repair uses a new immutable run/config ID and links the failed attempt. Count repairs cumulatively for the same fault and stage; obey Gate failures and the project budget. Do not alter the objective or optimize until a favorable metric appears. Scientific value is judged from the problem and evidence, not fixed novelty scores or a requirement to beat SOTA.
+Diagnose from evidence before changing code. Follow the recovery rules in `SKILL.md` and 07. Only a new execution gets a new run ID. Do not alter the objective or optimize until a favorable metric appears. Scientific value is judged from the problem and evidence, not fixed novelty scores or a requirement to beat SOTA.

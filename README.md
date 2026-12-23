@@ -1,12 +1,12 @@
-# DL Research Workflow 4.3
+# DL Research Workflow 4.5
 
 **From a research question to an auditable paper.**
 
 [English](README.md) | [简体中文](README_CN.md)
 
-[Quick start](#start-here) · [Figure palettes](#one-palette-per-paper) · [Workflow](docs/WORKFLOW_EN.md) · [Design comparison](docs/COMPARISON.md)
+[Quick start](#start-here) · [Figure palettes](#one-palette-per-paper) · [Workflow](docs/WORKFLOW_EN.md) · [Design influences](#design-influences) · [Project comparison](docs/COMPARISON.md)
 
-![Version](https://img.shields.io/badge/version-4.3.1-2563eb)
+![Version](https://img.shields.io/badge/version-4.5.0-2563eb)
 ![Core skills](https://img.shields.io/badge/core_skills-18-16a34a)
 ![Agent interfaces](https://img.shields.io/badge/agents-Codex_%7C_Claude_Code_%7C_generic-7c3aed)
 ![License](https://img.shields.io/badge/license-MIT-475569)
@@ -15,7 +15,7 @@ Trace a claim in a manuscript back to the figure, results, recorded runs and inp
 
 ![Seven research stages and six scientific checks, from initial scope to the local submission package](resources/workflow-en.png)
 
-**When results change, find what needs updating.** [Bind manuscript values](docs/WORKFLOW_EN.md#bound-manuscript-values) to verified CSV cells and track the figures and compiled papers that depend on them. During review, [compare rendered drafts, locate PDF annotations and check reply excerpts](docs/WORKFLOW_EN.md#figure-and-revision-checks).
+**Which claims change when a result changes?** Suppose accuracy at site A rises from 93.2% to 94.1% while site B stays at 93.2%. Update the [bound values](docs/WORKFLOW_EN.md#bound-manuscript-values) for A, then check the abstract, captions and response letter for manually entered values and derived claims. A gained 0.9 percentage points. B's value should stay intact. [Revision checks](docs/WORKFLOW_EN.md#review-a-revised-latex-manuscript) help locate changed pages and unresolved references in the final build.
 
 ## Why use it?
 
@@ -98,31 +98,20 @@ python .agents/skills/scientific-figure-making/scripts/paper_palette.py --paper 
 
 This saves the mapping in `resources/palette-main.json`. Use `--preview` to inspect it without writing. Plot by series ID to retain colors across subsets, reordered legends and different chart types. Use a separate `--paper` ID for each manuscript. Existing files stay unchanged. See the [plotting example](docs/WORKFLOW_EN.md#figure-and-revision-checks).
 
-## How this differs from other research-agent projects
+## Design influences
 
-Developed through research practice, this template draws on design experience from Nature Skills, K-Dense, AI Research Skills, Academic Research Skills, and automated research/literature-review projects. It organizes those patterns into a researcher-led chain: **question → protocol → recorded run → evidence → figures → manuscript**, supported by Stage 0–6, Gate A–F and persistent records.
+More than 20 research and writing projects informed this workflow. The examples below connect each idea to a decision researchers make in their own projects.
 
-| Design influence | Pattern considered | How this template organizes it |
+| Research task | Selected projects | How the workflow uses the idea |
 |---|---|---|
-| [AI Scientist-v2](https://github.com/SakanaAI/AI-Scientist-v2) | Autonomous research and experimental iteration | Stage-based progress with budgets, stop rules and checked artifacts |
-| [ScientistTwo](https://scientist-two.github.io/) | Screen candidates on a subset and refine methods using ablations | Test costly candidates on development data, then use prespecified performance and cost criteria to keep, remove or replace components |
-| [meta-analysis-skill](https://github.com/O0000-code/meta-analysis-skill) | Calibrate extraction against human readings and compute pooled results with statistical scripts | Check error-prone fields on representative studies and trace a pooled estimate back to its source values and script output |
-| [Agent Laboratory](https://github.com/SamuelSchmidgall/AgentLaboratory) | Literature–experiment–report role collaboration | Handoffs carry question, claim and run IDs; the lead agent verifies integration |
-| [AI-Researcher](https://github.com/HKUDS/AI-Researcher) | Connecting ideas, research execution and manuscripts | Persistent project records across stages, with replaceable tools and researcher decisions |
-| [AI Research Skills](https://github.com/Orchestra-Research/AI-Research-SKILLs) | Reusable research skills and ideation lenses | 18 focused skills organized around Stage 0–6 and Gate A–F; question-quality references retain attribution |
-| [K-Dense Scientific Agent Skills](https://github.com/K-Dense-AI/scientific-agent-skills) | Systematic literature workflows, citation checks and scientific visualization | Literature supports testable claims; figures trace to recorded runs and data without requiring the whole library |
-| [Nature Skills](https://github.com/Yuan1z0825/nature-skills) | Structured literature processing, academic expression and figure workflows | Literature, claims, figures and manuscripts connect through shared stage records and checks |
-| [Academic Research Skills](https://github.com/Imbad0202/academic-research-skills) | Research–writing–review–revision loops | Review findings bind to manuscript versions; repairs recheck affected gates |
-| [PaperOrchestra](https://github.com/Ar9av/PaperOrchestra) | Skill-based paper pipelines and quality assessment | Review perspectives follow the actual risk, with evidence and completed repairs as acceptance criteria |
-| [Best-Paper-Writing-Skill](https://github.com/gulucaptain/Best-Paper-Writing-Skill) | Exemplars matched to the purpose of a passage | The paper plan records how an example builds its argument and which assumptions the current evidence supports. |
-| [PaperDraw](https://github.com/xzx34/PaperDraw) | Figure planning and proofing | Compare layouts with the scientific content held fixed and inspect the result at manuscript column width. |
-| [Papilot](https://github.com/PapilotAI/papilot) | Revisions anchored to the rendered page | Trace comments to source locations and verify the revision against the rendered paper and response. |
-| [paper-ai-detector](https://github.com/chengqing198-lang/paper-ai-detector) | Local changes in writing style | Use a shift in voice to guide rereading. Authorship is never inferred from a score. |
-| [Tavotto](https://github.com/Tavotto/Tavotto) | Multi-panel layouts and local edits | Inspect panels at print size and verify that styling preserves data and axis limits. |
+| Research questions | [AI Scientist-v2](https://github.com/SakanaAI/AI-Scientist-v2), [ResearchStudio](https://github.com/microsoft/ResearchStudio/tree/main/ResearchStudio-Idea), [POPPER](https://github.com/snap-stanford/POPPER) | Identify a rival explanation and design a control that separates the predictions. |
+| Literature and evidence | [K-Dense Scientific Agent Skills](https://github.com/K-Dense-AI/scientific-agent-skills), [Nature Skills](https://github.com/Yuan1z0825/nature-skills), [meta-analysis-skill](https://github.com/O0000-code/meta-analysis-skill/tree/115ccdf19d06714b31627beba607f0f174b28225) | Trace claims to source passages and recompute pooled estimates. |
+| Data and experiments | [walkforward-guard](https://github.com/neeljshah/walkforward-guard), [Polaris](https://github.com/ZJU-REAL/Polaris), [CheckList](https://github.com/marcotcr/checklist) | Replay features at the prediction cutoff and reconcile interrupted jobs before retrying. |
+| Results and replication | [rliable](https://github.com/google-research/rliable), [PaperBench](https://github.com/openai/frontier-evals/tree/main/project/paperbench), [showyourwork](https://github.com/showyourwork/showyourwork) | Report per-task differences and compare independently reproduced values with preset tolerances. |
+| Writing and figures | [Best-Paper-Writing-Skill](https://github.com/gulucaptain/Best-Paper-Writing-Skill), [PaperDraw](https://github.com/xzx34/PaperDraw), [AutoIllustrate](https://github.com/SakanaAI/AutoIllustrate) | Plan paragraphs around the argument and inspect connectors and labels at publication width. |
+| Revision and delivery | [TexAgentBench](https://github.com/xrh917/Texagent-aaai), [Papilot](https://github.com/PapilotAI/papilot), [Tavotto](https://github.com/Tavotto/Tavotto) | Follow changes across files and check the final log, affected pages and reviewer replies. |
 
-Literature-workflow influences also include Research Literature Review, AIPOCH Systematic Review, Medical Imaging Review and Research Superpower. See the [full design comparison](docs/COMPARISON.md) for each mapping.
-
-These are design influences and implementation emphases. **Design influence, adapted material and bundled code are distinct relationships.** See [sources and distribution scope](docs/ECOSYSTEM.md) for the 18-skill boundary and [NOTICE](NOTICE.md) for adapted-material attribution. This is not a measured ranking of scientific or manuscript quality.
+See the [full comparison](docs/COMPARISON.md) for more sources and implementation details. Setup installs the selected [core skills](docs/ECOSYSTEM.md) from this repository. It does not install the projects listed above. [NOTICE](NOTICE.md) covers the adapted materials distributed here.
 
 ## What's included
 
